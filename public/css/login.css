@@ -1,6 +1,6 @@
 :root {
-    --fundo: black;
-    --painel: black;
+    --fundo: #0d1118;
+    --painel: #1a222e;
     --borda: #354252;
     --texto: #f2f5f8;
     --texto-suave: #b5c0cc;
@@ -9,14 +9,12 @@
     --transicao: 0.25s ease;
 }
 
-/* Reseta espaçamentos e usa a caixa como referência do tamanho. */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-/* Define o fundo geral da página de login. */
 body {
     min-height: 100vh;
     position: relative;
@@ -26,7 +24,6 @@ body {
     color: var(--texto);
 }
 
-/* Aplica a imagem de fundo desfocada sem alterar o conteúdo da página. */
 body::before {
     content: "";
     position: fixed;
@@ -36,28 +33,24 @@ body::before {
     filter: blur(7px);
 }
 
-/* Escurece a imagem de fundo para melhorar o contraste. */
 body::after {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
-    background: rgba(0, 0, 0, 0.72);
+    background: rgba(5, 10, 18, 0.72);
 }
 
-/* Organiza a página em uma estrutura vertical. */
 #conteinerGlobal {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
 }
 
-/* Mantém o topo ocupando toda a largura. */
 #barraVertical {
     width: 100%;
 }
 
-/* Estiliza a identificação visual CineSearch no topo. */
 #CineSearch {
     width: 100%;
     padding: 18px;
@@ -68,7 +61,6 @@ body::after {
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
 }
 
-/* Centraliza o cartão de login no centro da página. */
 #conteinerConteudo {
     flex: 1;
     display: flex;
@@ -77,26 +69,23 @@ body::after {
     padding: 35px 20px;
 }
 
-/* Desenha o cartão principal do formulário de login. */
 #Login {
     width: 100%;
     max-width: 420px;
     padding: 32px;
     border: 1px solid var(--borda);
     border-radius: 16px;
-    background: rgba(0, 0, 0, 0.95);
+    background: rgba(26, 34, 46, 0.95);
     box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
     animation: aparecer 0.35s ease;
 }
 
-/* Organiza os campos e o botão do formulário em coluna. */
 #formLogin {
     display: flex;
     flex-direction: column;
     gap: 24px;
 }
 
-/* Destaca o título principal do formulário. */
 #textLogin {
     margin-bottom: 8px;
     color: var(--azul);
@@ -105,14 +94,12 @@ body::after {
     font-weight: bold;
 }
 
-/* Agrupa cada rótulo com seu respectivo campo. */
 .divInput {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
 
-/* Define a aparência dos nomes dos campos. */
 .labelInput {
     color: var(--texto);
     font-size: 16px;
@@ -120,13 +107,11 @@ body::after {
     transition: color var(--transicao);
 }
 
-/* Muda o rótulo quando o campo recebe interação. */
 .divInput:focus-within .labelInput,
 .divInput:hover {
     color: var(--azul);
 }
 
-/* Estiliza os campos de usuário e senha. */
 .inputs {
     width: 100%;
     height: 46px;
@@ -134,55 +119,48 @@ body::after {
     border: 1px solid var(--borda);
     border-radius: 9px;
     outline: none;
-    background: black;
+    background: #111923;
     color: var(--texto);
     font-size: 15px;
     transition: border-color var(--transicao), box-shadow var(--transicao), background-color var(--transicao);
 }
 
-/* Suaviza a cor do texto de exemplo dentro dos campos. */
 .inputs::placeholder {
     color: #8996a5;
 }
 
-/* Destaca a borda ao passar o mouse sobre o campo. */
 .inputs:hover {
     border-color: var(--azul);
 }
 
-/* Destaca o campo ativo sem manter o contorno padrão do navegador. */
-.inputs:focus {
+.input:focus {
     border-color: var(--azul);
-    background: black;
+    background: #151f2b;
     box-shadow: 0 0 0 3px rgba(32, 189, 232, 0.15);
 }
 
-/* Define o visual principal do botão de acesso. */
-#buttonLogin {
+#buttonlogin {
     min-height: 48px;
     border: none;
     border-radius: 10px;
     background: var(--azul);
-    color: black;
+    color: #07131a;
     font-size: 15px;
     font-weight: bold;
     cursor: pointer;
     transition: background-color var(--transicao), transform var(--transicao), box-shadow var(--transicao);
 }
 
-/* Cria o efeito de elevação ao passar o mouse no botão. */
 #buttonLogin:hover {
     background: #49cef1;
     transform: translateY(-2px);
-    box-shadow: 0 6px rgba(32, 189, 232, 0.2);
+    box-shadow: 0 6 px rgba(32, 189, 232, 0.2);
 }
 
-/* Simula uma pressão leve ao clicar no botão. */
 #buttonLogin:active {
     transform: scale(0.98);
 }
 
-/* Formata o texto de criação de conta. */
 #creatAccount {
     color: var(--texto-suave);
     text-align: center;
@@ -190,7 +168,6 @@ body::after {
     line-height: 1.5;
 }
 
-/* Padroniza os links de cadastro e "saiba mais". */
 #ancoraCreatAccount,
 .knowMore-ancora {
     color: var(--azul);
@@ -199,14 +176,12 @@ body::after {
     transition: color var(--transicao);
 }
 
-/* Mostra claramente a interação com os links. */
 #ancoraCreatAccount:hover,
 .knowMore-ancora:hover {
     color: #8be5fa;
     text-decoration: underline;
 }
 
-/* Centraliza o rodapé na parte inferior da página. */
 #rodape {
     width: 100%;
     display: flex;
@@ -215,26 +190,30 @@ body::after {
     padding: 16px;
 }
 
-/* Define a aparência do texto no rodapé. */
 #textRodape {
     color: var(--texto-suave);
     font-size: 13px;
     text-align: center;
 }
 
-/* Anima a entrada suave do cartão de login. */
 @keyframes aparecer {
-    from { opacity: 0; transform: translateY(10px);}
-    to { opacity: 1; transform: translateY(0);}
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-/* Ajusta espaçamentos e tamanhos em telas estreitas. */
 @media (max-width: 480px) {
-    #conteinerConteudo {
+    #containerConteudo {
         padding: 20px 14px;
     }
 
-    #Login{
+    #Login {
         padding: 24px 20px;
     }
 
@@ -242,7 +221,7 @@ body::after {
         font-size: 1.6rem;
     }
 
-    #textLogin{
+    #textLogin {
         font-size: 28px;
     }
 
