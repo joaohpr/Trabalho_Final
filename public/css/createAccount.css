@@ -8,14 +8,12 @@
     --transicao: 0.25s ease;
 }
 
-/* Remove espaçamentos padrão e padroniza o cálculo das dimensões. */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-/* Define o visual geral da página de cadastro. */
 body {
     min-height: 100vh;
     overflow-x: hidden;
@@ -24,7 +22,6 @@ body {
     color: var(--texto);
 }
 
-/* Centraliza o conteúdo e cria a base para a imagem de fundo. */
 #global-container {
     min-height: 100vh;
     position: relative;
@@ -37,7 +34,6 @@ body {
     isolation: isolate;
 }
 
-/* Exibe a imagem desfocada atrás do formulário. */
 #global-container::before {
     content: "";
     position: absolute;
@@ -47,7 +43,6 @@ body {
     filter: blur(7px);
 }
 
-/* Escurece o fundo para manter o formulário legível. */
 #global-container::after {
     content: "";
     position: absolute;
@@ -56,7 +51,6 @@ body {
     background: rgba(0, 0, 0, 0.75);
 }
 
-/* Formata o cartão que contém o formulário de cadastro. */
 #container {
     width: min(600px, 100%);
     padding: 28px;
@@ -70,7 +64,6 @@ body {
     animation: aparecer 0.35s ease;
 }
 
-/* Destaca o título da tela. */
 #textHeader {
     margin-bottom: 22px;
     color: var(--azul);
@@ -78,21 +71,18 @@ body {
     text-align: center;
 }
 
-/* Organiza os campos do formulário em uma grade vertical. */
 #input-container {
     width: 100%;
     display: grid;
     gap: 12px;
 }
 
-/* Organiza os campos de cada linha em duas colunas. */
 .row-input {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
 }
 
-/* Agrupa o rótulo e o campo de cada informação. */
 .box-input {
     min-width: 0;
     display: flex;
@@ -101,7 +91,6 @@ body {
     padding: 3px 0;
 }
 
-/* Define a aparência dos rótulos dos campos. */
 .label-input {
     color: var(--texto);
     font-size: 14px;
@@ -109,13 +98,11 @@ body {
     transition: color var(--transicao);
 }
 
-/* Destaca o rótulo quando seu campo está ativo ou sob o cursor. */
 .box-input:focus-within .label-input,
 .label-input:hover {
     color: var(--azul);
 }
 
-/* Estiliza os campos de cadastro. */
 .inputs {
     width: 100%;
     min-height: 44px;
@@ -129,24 +116,20 @@ body {
     transition: border-color var(--transicao), box-shadow var(--transicao), background-color var(--transicao);
 }
 
-/* Suaviza o texto de exemplo dentro dos campos. */
 .inputs::placeholder {
     color: #8996a5;
 }
 
-/* Muda a borda ao passar o mouse sobre um campo. */
 .inputs:hover {
     border-color: var(--azul);
 }
 
-/* Destaca o campo que está recebendo entrada. */
 .inputs:focus {
     border-color: var(--azul);
     background: black;
     box-shadow: 0 0 0 3px rgba(32, 189, 232, 0.15);
 }
 
-/* Centraliza o botão abaixo dos campos. */
 .row-btn {
     width: 100%;
     display: flex;
@@ -154,7 +137,6 @@ body {
     margin-top: 20px;
 }
 
-/* Define o visual principal do botão de cadastro. */
 .buttons {
     width: min(260px, 100%);
     min-height: 48px;
@@ -169,33 +151,28 @@ body {
     transition: background-color var(--transicao), transform var(--transicao), box-shadow var(--transicao);
 }
 
-/* Eleva o botão e altera sua cor ao passar o mouse. */
 .buttons:hover {
     background: #49cef1;
     transform: translateY(-2px);
     box-shadow: 0 6px 16px rgba(32, 189, 232, 0.2);
 }
 
-/* Simula a pressão do botão durante o clique. */
 .buttons:active {
     transform: scale(0.98);
 }
 
-/* Formata a área do rodapé. */
 #rodape {
     width: 100%;
     padding: 2px;
     text-align: center;
 }
 
-/* Define o estilo do texto do rodapé. */
 #textRodape {
     color: var(--texto-suave);
     font-size: 13px;
     line-height: 1.5;
 }
 
-/* Estiliza o link de informações adicionais. */
 .knowMore-ancora {
     margin-left: 4px;
     color: var(--azul);
@@ -204,13 +181,11 @@ body {
     transition: color var(--transicao);
 }
 
-/* Destaca o link quando o cursor está sobre ele. */
 .knowMore-ancora:hover {
     color: #8be5fa;
     text-decoration: underline;
 }
 
-/* Anima a entrada do cartão de cadastro. */
 @keyframes aparecer {
     from {
         opacity: 0;
@@ -223,7 +198,6 @@ body {
     }
 }
 
-/* Ajusta o formulário para telas menores. */
 @media (max-width: 600px) {
     #global-container {
         padding: 18px 12px 8px;
