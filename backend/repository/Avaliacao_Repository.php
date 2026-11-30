@@ -7,13 +7,12 @@ require_once __DIR__ . "/../model/Filme.php";
 class Avaliacao_Repository
 {
 
-    private $conexao;
+    private mysqli $conexao;
 
-    public function __construct($conexao)
+    public function __construct(mysqli $conexao)
     {
         $this->conexao = $conexao;
     }
-
 
     // Inserir avaliação
     public function insertAvaliacao(Avaliacao $avaliacao)
@@ -182,5 +181,4 @@ class Avaliacao_Repository
 
         return $resultado > 0;
     }
-
 }
