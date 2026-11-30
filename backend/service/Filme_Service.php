@@ -17,7 +17,7 @@ class Filme_Service
 
     public function __construct()
     {
-        require __DIR__ . "/../config/Conexao.php";
+        require __DIR__ . "/../config/database.php";
 
         $this->filme_repository = new Filme_Repository($conexao);
         $this->genero_repository = new Genero_Repository($conexao);

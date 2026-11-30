@@ -11,7 +11,7 @@ class Curtido_Service
 
     public function __construct()
     {
-        require __DIR__ . "/../config/Conexao.php";
+        require __DIR__ . "/../config/database.php";
 
         $this->curtido_repository = new Curtido_Repository($conexao);
     }

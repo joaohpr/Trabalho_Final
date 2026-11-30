@@ -9,7 +9,7 @@ class Genero_Service
 
     public function __construct()
     {
-        require __DIR__ . "/../config/Conexao.php";
+        require __DIR__ . "/../config/database.php";
 
         $this->genero_repository = new Genero_Repository($conexao);
     }

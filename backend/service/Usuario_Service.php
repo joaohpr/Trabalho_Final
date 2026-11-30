@@ -33,25 +33,31 @@ class Usuario_Service
 
     public function loginUsuario(Usuario $usuario)
     {
-        if (!$this->validarLogin($usuario)) {
+
+        if (
+            empty($usuario->getEmail()) ||
+            empty($usuario->getSenha())
+        ) {
             return false;
         }
 
-        // Busca o usuário pelo nome
+
         $usuarioEncontrado = $this->usuario_repository
-            ->findUsuarioByNome($usuario->getNome());
+            ->findUsuarioByEmail($usuario->getEmail());
+
 
         if ($usuarioEncontrado === null) {
             return false;
         }
 
-        // Verifica a senha
+
         if (!password_verify(
             $usuario->getSenha(),
-            $usuarioEncontrado['senha']
+            $usuarioEncontrado["senha"]
         )) {
             return false;
         }
+
 
         return $usuarioEncontrado;
     }
@@ -87,43 +93,6 @@ class Usuario_Service
 
         return $this->usuario_repository
             ->findUsuarioByEmail($email);
-    }
-
-    public function atualizarUsuario(Usuario $usuario)
-    {
-        if (!$this->validarUsuario($usuario)) {
-            return false;
-        }
-
-        // Verifica se o email pertence a outro usuário
-        $usuarioEncontrado = $this->readUsuarioPorEmail(
-            $usuario->getEmail()
-        );
-
-        if ($usuarioEncontrado !== null && $usuarioEncontrado !== false) {
-
-            if (
-                $usuarioEncontrado['idUsuario']
-                != $usuario->getIdUsuario()
-            ) {
-                return false;
-            }
-        }
-
-        // Criptografa a senha caso ela esteja sendo atualizada
-        if (
-            $usuario->getSenha() !== null &&
-            $usuario->getSenha() !== ""
-        ) {
-            $senhaHash = password_hash(
-                $usuario->getSenha(),
-                PASSWORD_DEFAULT
-            );
-
-            $usuario->setSenha($senhaHash);
-        }
-
-        return $this->usuario_repository->updateUsuario($usuario);
     }
 
     public function validarUsuario(Usuario $usuario)
@@ -208,5 +177,50 @@ class Usuario_Service
     public function validarEmail($email)
     {
         return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+    }
+
+    public function buscarUsuarioPorEmail($email)
+    {
+        return $this->usuario_repository->findUsuarioByEmail($email);
+    }
+
+    public function atualizarUsuario(
+        Usuario $usuario,
+        $criptografarSenha = true
+    ) {
+        if (!$this->validarUsuario($usuario)) {
+            return false;
+        }
+
+        // Verifica se o email pertence a outro usuário
+        $usuarioEncontrado = $this->readUsuarioPorEmail(
+            $usuario->getEmail()
+        );
+
+        if ($usuarioEncontrado !== null && $usuarioEncontrado !== false) {
+
+            if (
+                $usuarioEncontrado['idUsuario']
+                != $usuario->getIdUsuario()
+            ) {
+                return false;
+            }
+        }
+
+        // Criptografa a senha somente quando necessário
+        if (
+            $criptografarSenha &&
+            $usuario->getSenha() !== null &&
+            $usuario->getSenha() !== ""
+        ) {
+            $senhaHash = password_hash(
+                $usuario->getSenha(),
+                PASSWORD_DEFAULT
+            );
+
+            $usuario->setSenha($senhaHash);
+        }
+
+        return $this->usuario_repository->updateUsuario($usuario);
     }
 }

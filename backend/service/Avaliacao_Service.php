@@ -12,7 +12,7 @@ class Avaliacao_Service
 
     public function __construct()
     {
-        require_once __DIR__ . "/../config/database.php";
+        require __DIR__ . "/../config/database.php";
 
         $this->avaliacao_repository = new Avaliacao_Repository($conexao);
     }
@@ -117,7 +117,7 @@ class Avaliacao_Service
 
         //instanceof ,operador que achei na documenatacao do php,
         //verifica se a variavel e uma instancia de tal classe,se vc for ajudar nessa parte do service usa esse operador 
-        
+
         if (!$usuario instanceof Usuario || !$filme instanceof Filme) {
             return false;
         }
