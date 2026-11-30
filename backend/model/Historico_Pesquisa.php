@@ -4,26 +4,27 @@
 require_once __DIR__ . "/Usuario.php";
 require_once __DIR__ . "/Filme.php";
 
-
 class Historico_Pesquisa
 {
-
     private $idHistoricoPesquisa;
-    private $termo;
-    private $dataPesquisa;
+    private string $termo;
+    private string $dataPesquisa;
     private Filme $filme;
     private Usuario $usuario;
 
-
-    public function __construct($idHistoricoPesquisa, $termo, $dataPesquisa, Filme $filme, Usuario $usuario)
-    {
+    public function __construct(
+        $idHistoricoPesquisa,
+        string $termo,
+        string $dataPesquisa,
+        Filme $filme,
+        Usuario $usuario
+    ) {
         $this->idHistoricoPesquisa = $idHistoricoPesquisa;
         $this->termo = $termo;
         $this->dataPesquisa = $dataPesquisa;
         $this->filme = $filme;
         $this->usuario = $usuario;
     }
-
 
     // Getter e Setter idHistoricoPesquisa
     public function getIdHistoricoPesquisa()
@@ -36,52 +37,47 @@ class Historico_Pesquisa
         $this->idHistoricoPesquisa = $idHistoricoPesquisa;
     }
 
-
     // Getter e Setter termo
-    public function getTermo()
+    public function getTermo(): string
     {
         return $this->termo;
     }
 
-    public function setTermo($termo)
+    public function setTermo(string $termo): void
     {
         $this->termo = $termo;
     }
 
-
     // Getter e Setter dataPesquisa
-    public function getDataPesquisa()
+    public function getDataPesquisa(): string
     {
         return $this->dataPesquisa;
     }
 
-    public function setDataPesquisa($dataPesquisa)
+    public function setDataPesquisa(string $dataPesquisa): void
     {
         $this->dataPesquisa = $dataPesquisa;
     }
 
-
     // Getter e Setter Filme
-    public function getFilme()
+    public function getFilme(): Filme
     {
         return $this->filme;
     }
 
-    public function setFilme(Filme $filme)
+    public function setFilme(Filme $filme): void
     {
         $this->filme = $filme;
     }
 
-
     // Getter e Setter Usuario
-    public function getUsuario()
+    public function getUsuario(): Usuario
     {
         return $this->usuario;
     }
 
-    public function setUsuario(Usuario $usuario)
+    public function setUsuario(Usuario $usuario): void
     {
         $this->usuario = $usuario;
     }
-
 }
