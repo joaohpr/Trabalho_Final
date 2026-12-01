@@ -17,7 +17,6 @@ class pesquisarFilme
     {
         header("Content-Type: application/json; charset=utf-8");
 
-        // Verificar método da requisição
         if ($_SERVER["REQUEST_METHOD"] !== "POST") {
             http_response_code(405);
 
@@ -29,15 +28,8 @@ class pesquisarFilme
             exit;
         }
 
-        // Receber dados do formulário
         $termo = trim($_POST["termo"] ?? "");
 
-        $generos = $_POST["generos"] ?? [];
-
-        $dataInicial = $_POST["dataInicial"] ?? null;
-        $dataFinal = $_POST["dataFinal"] ?? null;
-
-        // Validar termo da pesquisa
         if ($termo === "") {
             http_response_code(400);
 
@@ -49,59 +41,9 @@ class pesquisarFilme
             exit;
         }
 
-        // Validar gêneros
-        if (!is_array($generos)) {
-            http_response_code(400);
-
-            echo json_encode([
-                "sucesso" => false,
-                "mensagem" => "Gêneros inválidos."
-            ]);
-
-            exit;
-        }
-
-        // Validar datas
-        if (
-            ($dataInicial !== null && $dataInicial !== "" &&
-                !DateTime::createFromFormat("Y-m-d", $dataInicial)) ||
-            ($dataFinal !== null && $dataFinal !== "" &&
-                !DateTime::createFromFormat("Y-m-d", $dataFinal))
-        ) {
-            http_response_code(400);
-
-            echo json_encode([
-                "sucesso" => false,
-                "mensagem" => "Data inválida."
-            ]);
-
-            exit;
-        }
-
-        if (
-            !empty($dataInicial) &&
-            !empty($dataFinal) &&
-            $dataInicial > $dataFinal
-        ) {
-            http_response_code(400);
-
-            echo json_encode([
-                "sucesso" => false,
-                "mensagem" => "A data inicial não pode ser posterior à data final."
-            ]);
-
-            exit;
-        }
-
         try {
 
-            // Executar pesquisa
-            $filmes = $this->filme_service->pesquisarFilmes(
-                $termo,
-                $generos,
-                $dataInicial,
-                $dataFinal
-            );
+            $filmes = $this->filme_service->pesquisarFilmes($termo);
 
             if (empty($filmes)) {
                 echo json_encode([
@@ -113,7 +55,6 @@ class pesquisarFilme
                 exit;
             }
 
-            // Organizar resultados
             $resultado = [];
 
             foreach ($filmes as $filme) {
@@ -149,4 +90,3 @@ class pesquisarFilme
 
 $controller = new pesquisarFilme();
 $controller->pesquisar();
-

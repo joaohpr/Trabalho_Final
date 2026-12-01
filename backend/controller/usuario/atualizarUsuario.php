@@ -3,142 +3,192 @@
 
 session_start();
 
-require_once __DIR__ . "/../model/Usuario.php";
-require_once __DIR__ . "/../service/Usuario_Service.php";
+require_once __DIR__ . "/../../service/Usuario_Service.php";
+require_once __DIR__ . "/../../model/Usuario.php";
 
-// Verifica se a requisição é POST
+header("Content-Type: application/json; charset=UTF-8");
+
+// ==================================================
+// RESPOSTA JSON
+// ==================================================
+
+function responder($sucesso, $mensagem, $dados = [], $status = 200)
+{
+    http_response_code($status);
+
+    echo json_encode(
+        array_merge([
+            "sucesso" => $sucesso,
+            "mensagem" => $mensagem
+        ], $dados),
+        JSON_UNESCAPED_UNICODE
+    );
+
+    exit;
+}
+
+// ==================================================
+// VERIFICAR REQUISIÇÃO
+// ==================================================
+
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    header("Location: ../../../public/pages/home.php");
-    exit;
+    responder(false, "Método não permitido.", [], 405);
 }
 
-// Verifica se o usuário está autenticado
-if (!isset($_SESSION['usuario'])) {
-    header("Location: ../../../public/pages/home.php");
-    exit;
+if (!isset($_SESSION["usuario"])) {
+    responder(false, "Usuário não autenticado.", [], 401);
 }
 
-// Recupera os dados da sessão
-$usuarioSessao = $_SESSION['usuario'];
+// ==================================================
+// DADOS DA SESSÃO
+// ==================================================
 
-$email = $usuarioSessao['email'] ?? null;
-$idUsuario = $usuarioSessao['idUsuario'] ?? null;
+$email = $_SESSION["usuario"]["email"] ?? null;
+$idUsuario = $_SESSION["usuario"]["idUsuario"] ?? null;
 
-// Verifica os dados de identificação
 if (!$email || !$idUsuario) {
-    $_SESSION['mensagemPerfil'] = "Não foi possível identificar o usuário.";
-    header("Location: ../../../public/pages/home.php");
-    exit;
+    responder(false, "Dados da sessão inválidos.", [], 401);
 }
 
-// Recupera os dados enviados pelo formulário
-$nome = trim($_POST['nome'] ?? '');
+// ==================================================
+// IDENTIFICAR OPERAÇÃO
+// ==================================================
 
-$senhaAtual = $_POST['senhaAtual'] ?? '';
-$novaSenha = $_POST['novaSenha'] ?? '';
-$confirmarSenha = $_POST['confirmarSenha'] ?? '';
+$acao = $_POST["acao"] ?? "";
 
-// Valida o nome
-if ($nome === "" || strlen($nome) > 100) {
-    $_SESSION['mensagemPerfil'] = "Nome inválido.";
-    header("Location: ../../../public/pages/home.php");
-    exit;
+if (!in_array($acao, ["atualizarNome", "atualizarSenha"], true)) {
+    responder(false, "Operação inválida.", [], 400);
 }
 
-// Inicializa o serviço
-$usuarioService = new Usuario_Service();
+try {
 
-// Busca o usuário no banco
-$dadosUsuario = $usuarioService->readUsuarioPorEmail($email);
+    // ==================================================
+    // BUSCAR USUÁRIO
+    // ==================================================
 
-if (!$dadosUsuario || $dadosUsuario['idUsuario'] != $idUsuario) {
-    $_SESSION['mensagemPerfil'] = "Usuário não encontrado.";
-    header("Location: ../../../public/pages/home.php");
-    exit;
+    $usuarioService = new Usuario_Service();
+
+    $dadosUsuario = $usuarioService->readUsuarioPorEmail($email);
+
+    if (!$dadosUsuario || $dadosUsuario["idUsuario"] != $idUsuario) {
+        responder(false, "Usuário não encontrado.", [], 404);
+    }
+
+    $nome = $dadosUsuario["nome"];
+    $senha = $dadosUsuario["senha"];
+
+    $alterarSenha = false;
+
+    // ==================================================
+    // ATUALIZAR NOME
+    // ==================================================
+
+    if ($acao === "atualizarNome") {
+
+        $novoNome = trim($_POST["nome"] ?? "");
+
+        if ($novoNome === "" || mb_strlen($novoNome) > 100) {
+            responder(false, "Informe um nome válido.", [], 400);
+        }
+
+        if ($novoNome === $nome) {
+            responder(false, "O nome informado é igual ao atual.");
+        }
+
+        $nome = $novoNome;
+    }
+
+    // ==================================================
+    // ATUALIZAR SENHA
+    // ==================================================
+
+    if ($acao === "atualizarSenha") {
+
+        $senhaAtual = $_POST["senhaAtual"] ?? "";
+        $novaSenha = $_POST["novaSenha"] ?? "";
+        $confirmarSenha = $_POST["confirmarSenha"] ?? "";
+
+        if (
+            $senhaAtual === "" ||
+            $novaSenha === "" ||
+            $confirmarSenha === ""
+        ) {
+            responder(false, "Preencha todos os campos.", [], 400);
+        }
+
+        if (!password_verify($senhaAtual, $senha)) {
+            responder(false, "A senha atual está incorreta.", [], 400);
+        }
+
+        if (strlen($novaSenha) < 8) {
+            responder(
+                false,
+                "A nova senha deve ter pelo menos 8 caracteres.",
+                [],
+                400
+            );
+        }
+
+        if ($novaSenha !== $confirmarSenha) {
+            responder(false, "As senhas não coincidem.", [], 400);
+        }
+
+        if (password_verify($novaSenha, $senha)) {
+            responder(false, "A nova senha deve ser diferente da atual.");
+        }
+
+        $senha = $novaSenha;
+        $alterarSenha = true;
+    }
+
+    // ==================================================
+    // ATUALIZAR NO BANCO
+    // ==================================================
+
+    $usuario = new Usuario(
+        $idUsuario,
+        $nome,
+        $email,
+        $senha
+    );
+
+    $resultado = $usuarioService->atualizarUsuario(
+        $usuario,
+        $alterarSenha
+    );
+
+    if (!$resultado) {
+        responder(false, "Não foi possível atualizar os dados.", [], 500);
+    }
+
+    // ==================================================
+    // ATUALIZAR SESSÃO
+    // ==================================================
+
+    $_SESSION["usuario"]["nome"] = $nome;
+
+    // ==================================================
+    // RESPOSTA
+    // ==================================================
+
+    if ($acao === "atualizarNome") {
+        responder(true, "Nome atualizado com sucesso.", [
+            "nome" => $nome
+        ]);
+    }
+
+    responder(true, "Senha alterada com sucesso.");
+
+} catch (Throwable $erro) {
+
+    error_log("Erro ao atualizar usuário: " . $erro->getMessage());
+
+    responder(
+        false,
+        "Erro interno ao atualizar os dados.",
+        [],
+        500
+    );
 }
 
-// Verifica se o usuário deseja alterar a senha
-$alterarSenha = (
-    $senhaAtual !== "" ||
-    $novaSenha !== "" ||
-    $confirmarSenha !== ""
-);
-
-// Por padrão, mantém a senha atual
-$senhaParaSalvar = $dadosUsuario['senha'];
-
-// Quando houver alteração de senha
-if ($alterarSenha) {
-
-    // Todos os campos precisam estar preenchidos
-    if (
-        $senhaAtual === "" ||
-        $novaSenha === "" ||
-        $confirmarSenha === ""
-    ) {
-        $_SESSION['mensagemPerfil'] = "Preencha todos os campos de senha.";
-        header("Location: ../../../public/pages/home.php");
-        exit;
-    }
-
-    // Confere a senha atual
-    if (!password_verify($senhaAtual, $dadosUsuario['senha'])) {
-        $_SESSION['mensagemPerfil'] = "Senha atual incorreta.";
-        header("Location: ../../../public/pages/home.php");
-        exit;
-    }
-
-    // Valida o tamanho da nova senha
-    if (strlen($novaSenha) < 8) {
-        $_SESSION['mensagemPerfil'] = "A nova senha deve ter pelo menos 8 caracteres.";
-        header("Location: ../../../public/pages/home.php");
-        exit;
-    }
-
-    // Confere a confirmação
-    if ($novaSenha !== $confirmarSenha) {
-        $_SESSION['mensagemPerfil'] = "As novas senhas não coincidem.";
-        header("Location: ../../../public/pages/home.php");
-        exit;
-    }
-
-    // Impede reutilizar a senha atual
-    if ($novaSenha === $senhaAtual) {
-        $_SESSION['mensagemPerfil'] = "A nova senha deve ser diferente da atual.";
-        header("Location: ../../../public/pages/home.php");
-        exit;
-    }
-
-    $senhaParaSalvar = $novaSenha;
-}
-
-// Cria o objeto Usuario
-$usuario = new Usuario(
-    $idUsuario,
-    $nome,
-    $email,
-    $senhaParaSalvar
-);
-
-// Atualiza os dados
-$resultado = $usuarioService->atualizarUsuario(
-    $usuario,
-    $alterarSenha
-);
-
-// Verifica o resultado
-if ($resultado) {
-
-    // Atualiza os dados mantidos na sessão
-    $_SESSION['usuario']['nome'] = $nome;
-
-    $_SESSION['mensagemPerfil'] = "Dados atualizados com sucesso.";
-
-} else {
-
-    $_SESSION['mensagemPerfil'] = "Não foi possível atualizar os dados.";
-}
-
-// Retorna ao sistema
-header("Location: ../../../public/pages/home.php");
-exit;
+?>

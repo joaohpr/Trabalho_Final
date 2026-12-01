@@ -1,6 +1,8 @@
 
 <?php
 
+header("Content-Type: application/json; charset=utf-8");
+
 require_once __DIR__ . "/../../model/Avaliacao.php";
 require_once __DIR__ . "/../../model/Usuario.php";
 require_once __DIR__ . "/../../model/Filme.php";
@@ -15,6 +17,18 @@ class atualizarAvaliacao
         $this->avaliacao_service = new Avaliacao_Service();
     }
 
+    private function responder($sucesso, $mensagem, $status = 200)
+    {
+        http_response_code($status);
+
+        echo json_encode([
+            "sucesso" => $sucesso,
+            "mensagem" => $mensagem
+        ], JSON_UNESCAPED_UNICODE);
+
+        exit;
+    }
+
     public function atualizar()
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -22,93 +36,103 @@ class atualizarAvaliacao
         }
 
         if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-            http_response_code(405);
-            exit(json_encode([
-                "sucesso" => false,
-                "mensagem" => "Método de requisição inválido."
-            ]));
+            $this->responder(false, "Método de requisição inválido.", 405);
         }
 
-        if (!isset($_SESSION["idUsuario"])) {
-            http_response_code(401);
-            exit(json_encode([
-                "sucesso" => false,
-                "mensagem" => "Usuário não autenticado."
-            ]));
+        if (!isset($_SESSION["usuario"]["idUsuario"])) {
+            $this->responder(false, "Usuário não autenticado.", 401);
         }
 
-        $idAvaliacao = $_POST["idAvaliacao"] ?? null;
+        $idUsuario = filter_var(
+            $_SESSION["usuario"]["idUsuario"],
+            FILTER_VALIDATE_INT
+        );
+
+        if ($idUsuario === false || $idUsuario <= 0) {
+            $this->responder(false, "Sessão de usuário inválida.", 401);
+        }
+
+        $idAvaliacao = filter_var(
+            $_POST["idAvaliacao"] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
         $nota = $_POST["nota"] ?? null;
-        $comentario = $_POST["comentario"] ?? null;
+        $comentario = trim($_POST["comentario"] ?? "");
 
-        if (!is_numeric($idAvaliacao) || $idAvaliacao <= 0) {
-            exit(json_encode([
-                "sucesso" => false,
-                "mensagem" => "ID da avaliação inválido."
-            ]));
+        if ($idAvaliacao === false || $idAvaliacao === null || $idAvaliacao <= 0) {
+            $this->responder(false, "ID da avaliação inválido.", 400);
         }
 
-        $idUsuario = $_SESSION["idUsuario"];
-
-        // Cria os objetos necessários para buscar a avaliação.
-        $usuario = new Usuario($idUsuario, null, null, null);
-        $filme = new Filme(null, null, null, null, null, null);
-
-        $avaliacaoBusca = new Avaliacao(
-            $usuario,
-            $filme,
-            null,
-            null,
-            null,
-            $idAvaliacao
-        );
-
-        $dadosAvaliacao = $this->avaliacao_service
-            ->findAvaliacaoById($avaliacaoBusca);
-
-        if (!$dadosAvaliacao) {
-            exit(json_encode([
-                "sucesso" => false,
-                "mensagem" => "Avaliação não encontrada."
-            ]));
+        if (!is_numeric($nota) || $nota < 0 || $nota > 10) {
+            $this->responder(false, "A nota deve estar entre 0 e 10.", 400);
         }
 
-        // Verifica se a avaliação pertence ao usuário autenticado.
-        if ($dadosAvaliacao["Usuario_id"] != $idUsuario) {
-            http_response_code(403);
-            exit(json_encode([
-                "sucesso" => false,
-                "mensagem" => "Você não pode alterar esta avaliação."
-            ]));
+        if ($comentario === "") {
+            $comentario = null;
         }
 
-        // Recupera o filme associado à avaliação.
-        $filme->setIdFilme($dadosAvaliacao["Filme_id"]);
+        try {
+            $usuario = new Usuario($idUsuario, null, null, null);
+            $filme = new Filme(null, null, null, null, null, null);
 
-        // Monta a avaliação atualizada.
-        $avaliacao = new Avaliacao(
-            $usuario,
-            $filme,
-            $nota,
-            $comentario,
-            $dadosAvaliacao["data_criacao"],
-            $idAvaliacao
-        );
+            $avaliacaoBusca = new Avaliacao(
+                $usuario,
+                $filme,
+                null,
+                null,
+                null,
+                $idAvaliacao
+            );
 
-        $resultado = $this->avaliacao_service
-            ->updateAvaliacao($avaliacao);
+            $dadosAvaliacao = $this->avaliacao_service
+                ->findAvaliacaoById($avaliacaoBusca);
 
-        if ($resultado) {
-            exit(json_encode([
-                "sucesso" => true,
-                "mensagem" => "Avaliação atualizada com sucesso."
-            ]));
+            if (!$dadosAvaliacao) {
+                $this->responder(false, "Avaliação não encontrada.", 404);
+            }
+
+            if ((int) $dadosAvaliacao["Usuario_id"] !== $idUsuario) {
+                $this->responder(
+                    false,
+                    "Você não pode alterar esta avaliação.",
+                    403
+                );
+            }
+
+            $filme->setIdFilme((int) $dadosAvaliacao["Filme_id"]);
+
+            $avaliacao = new Avaliacao(
+                $usuario,
+                $filme,
+                $nota,
+                $comentario,
+                $dadosAvaliacao["data_criacao"],
+                $idAvaliacao
+            );
+
+            $resultado = $this->avaliacao_service
+                ->updateAvaliacao($avaliacao);
+
+            if ($resultado) {
+                $this->responder(true, "Avaliação atualizada com sucesso.");
+            }
+
+            $this->responder(
+                false,
+                "Não foi possível atualizar a avaliação.",
+                400
+            );
+
+        } catch (Throwable $erro) {
+            error_log("Erro ao atualizar avaliação: " . $erro->getMessage());
+
+            $this->responder(
+                false,
+                "Erro interno ao atualizar a avaliação.",
+                500
+            );
         }
-
-        exit(json_encode([
-            "sucesso" => false,
-            "mensagem" => "Não foi possível atualizar a avaliação."
-        ]));
     }
 }
 

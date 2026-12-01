@@ -10,17 +10,38 @@ header("Content-Type: application/json; charset=UTF-8");
 
 try {
 
-    if (!isset($_SESSION["idUsuario"])) {
+    if (
+        !isset($_SESSION["usuario"]["idUsuario"]) ||
+        !is_numeric($_SESSION["usuario"]["idUsuario"]) ||
+        $_SESSION["usuario"]["idUsuario"] <= 0
+    ) {
+
         http_response_code(401);
+
         echo json_encode([
             "sucesso" => false,
             "mensagem" => "Usuário não autenticado."
         ]);
+
         exit;
     }
 
+    if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+
+        http_response_code(405);
+
+        echo json_encode([
+            "sucesso" => false,
+            "mensagem" => "Método de requisição inválido."
+        ]);
+
+        exit;
+    }
+
+    $idUsuario = (int) $_SESSION["usuario"]["idUsuario"];
+
     $usuario = new Usuario(
-        $_SESSION["idUsuario"],
+        $idUsuario,
         null,
         null,
         null
@@ -32,13 +53,13 @@ try {
         ->excluirHistoricoPorUsuario($usuario);
 
     echo json_encode([
-        "sucesso" => $resultado,
+        "sucesso" => (bool) $resultado,
         "mensagem" => $resultado
-            ? "Histórico excluído."
+            ? "Histórico excluído com sucesso."
             : "Não foi possível excluir o histórico."
     ]);
 
-} catch (Exception $e) {
+} catch (Throwable $erro) {
 
     http_response_code(500);
 
@@ -46,4 +67,5 @@ try {
         "sucesso" => false,
         "mensagem" => "Erro ao excluir histórico."
     ]);
+
 }

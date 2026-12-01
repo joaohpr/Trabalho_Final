@@ -1,6 +1,8 @@
 
 <?php
 
+header("Content-Type: application/json; charset=utf-8");
+
 require_once __DIR__ . "/../../model/Avaliacao.php";
 require_once __DIR__ . "/../../model/Usuario.php";
 require_once __DIR__ . "/../../model/Filme.php";
@@ -15,6 +17,18 @@ class deletarAvaliacao
         $this->avaliacao_service = new Avaliacao_Service();
     }
 
+    private function responder($sucesso, $mensagem, $status = 200)
+    {
+        http_response_code($status);
+
+        echo json_encode([
+            "sucesso" => $sucesso,
+            "mensagem" => $mensagem
+        ], JSON_UNESCAPED_UNICODE);
+
+        exit;
+    }
+
     public function deletar()
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -22,91 +36,92 @@ class deletarAvaliacao
         }
 
         if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-            http_response_code(405);
-            exit(json_encode([
-                "sucesso" => false,
-                "mensagem" => "Método de requisição inválido."
-            ]));
+            $this->responder(false, "Método de requisição inválido.", 405);
         }
 
-        if (!isset($_SESSION["idUsuario"])) {
-            http_response_code(401);
-            exit(json_encode([
-                "sucesso" => false,
-                "mensagem" => "Usuário não autenticado."
-            ]));
+        if (!isset($_SESSION["usuario"]["idUsuario"])) {
+            $this->responder(false, "Usuário não autenticado.", 401);
         }
 
-        $idAvaliacao = $_POST["idAvaliacao"] ?? null;
-
-        if (!is_numeric($idAvaliacao) || $idAvaliacao <= 0) {
-            exit(json_encode([
-                "sucesso" => false,
-                "mensagem" => "ID da avaliação inválido."
-            ]));
-        }
-
-        $idUsuario = $_SESSION["idUsuario"];
-
-        // Cria os objetos necessários para buscar a avaliação.
-        $usuario = new Usuario($idUsuario, null, null, null);
-        $filme = new Filme(null, null, null, null, null, null);
-
-        $avaliacaoBusca = new Avaliacao(
-            $usuario,
-            $filme,
-            null,
-            null,
-            null,
-            $idAvaliacao
+        $idUsuario = filter_var(
+            $_SESSION["usuario"]["idUsuario"],
+            FILTER_VALIDATE_INT
         );
 
-        $dadosAvaliacao = $this->avaliacao_service
-            ->findAvaliacaoById($avaliacaoBusca);
-
-        if (!$dadosAvaliacao) {
-            exit(json_encode([
-                "sucesso" => false,
-                "mensagem" => "Avaliação não encontrada."
-            ]));
+        if ($idUsuario === false || $idUsuario <= 0) {
+            $this->responder(false, "Sessão de usuário inválida.", 401);
         }
 
-        // Verifica se a avaliação pertence ao usuário autenticado.
-        if ($dadosAvaliacao["Usuario_id"] != $idUsuario) {
-            http_response_code(403);
-            exit(json_encode([
-                "sucesso" => false,
-                "mensagem" => "Você não pode excluir esta avaliação."
-            ]));
-        }
-
-        // Recupera o filme associado à avaliação.
-        $filme->setIdFilme($dadosAvaliacao["Filme_id"]);
-
-        // Monta o objeto da avaliação.
-        $avaliacao = new Avaliacao(
-            $usuario,
-            $filme,
-            $dadosAvaliacao["nota"],
-            $dadosAvaliacao["comentario"],
-            $dadosAvaliacao["data_criacao"],
-            $idAvaliacao
+        $idAvaliacao = filter_var(
+            $_POST["idAvaliacao"] ?? null,
+            FILTER_VALIDATE_INT
         );
 
-        $resultado = $this->avaliacao_service
-            ->deleteAvaliacao($avaliacao);
-
-        if ($resultado) {
-            exit(json_encode([
-                "sucesso" => true,
-                "mensagem" => "Avaliação excluída com sucesso."
-            ]));
+        if ($idAvaliacao === false || $idAvaliacao === null || $idAvaliacao <= 0) {
+            $this->responder(false, "ID da avaliação inválido.", 400);
         }
 
-        exit(json_encode([
-            "sucesso" => false,
-            "mensagem" => "Não foi possível excluir a avaliação."
-        ]));
+        try {
+            $usuario = new Usuario($idUsuario, null, null, null);
+            $filme = new Filme(null, null, null, null, null, null);
+
+            $avaliacaoBusca = new Avaliacao(
+                $usuario,
+                $filme,
+                null,
+                null,
+                null,
+                $idAvaliacao
+            );
+
+            $dadosAvaliacao = $this->avaliacao_service
+                ->findAvaliacaoById($avaliacaoBusca);
+
+            if (!$dadosAvaliacao) {
+                $this->responder(false, "Avaliação não encontrada.", 404);
+            }
+
+            if ((int) $dadosAvaliacao["Usuario_id"] !== $idUsuario) {
+                $this->responder(
+                    false,
+                    "Você não pode excluir esta avaliação.",
+                    403
+                );
+            }
+
+            $filme->setIdFilme((int) $dadosAvaliacao["Filme_id"]);
+
+            $avaliacao = new Avaliacao(
+                $usuario,
+                $filme,
+                $dadosAvaliacao["nota"],
+                $dadosAvaliacao["comentario"],
+                $dadosAvaliacao["data_criacao"],
+                $idAvaliacao
+            );
+
+            $resultado = $this->avaliacao_service
+                ->deleteAvaliacao($avaliacao);
+
+            if ($resultado) {
+                $this->responder(true, "Avaliação excluída com sucesso.");
+            }
+
+            $this->responder(
+                false,
+                "Não foi possível excluir a avaliação.",
+                400
+            );
+
+        } catch (Throwable $erro) {
+            error_log("Erro ao excluir avaliação: " . $erro->getMessage());
+
+            $this->responder(
+                false,
+                "Erro interno ao excluir a avaliação.",
+                500
+            );
+        }
     }
 }
 

@@ -1,33 +1,59 @@
 
 <?php
 
-    require_once __DIR__ . "/../../model/Usuario.php";
-    require_once __DIR__ . "/../../service/Usuario_Service.php";
-    require_once __DIR__ . "/../../util/ConvertToObject.php";
+session_start();
 
-    class loginUsuario
+require_once __DIR__ . "/../../model/Usuario.php";
+require_once __DIR__ . "/../../service/Usuario_Service.php";
+require_once __DIR__ . "/../../util/ConvertToObject_Util.php";
+
+class loginUsuario
+{
+    private Usuario_Service $usuario_service;
+    private ConvertToObject_Util $conversor;
+
+    public function __construct()
     {
-        private Usuario_Service $usuario_service;
-        private ConvertToObject_Util $conversor;
+        $this->usuario_service = new Usuario_Service();
+        $this->conversor = new ConvertToObject_Util();
+    }
 
-        public function __construct()
-        {
-            $this->usuario_service = new Usuario_Service();
-            $this->conversor = new ConvertToObject_Util();
+    private function responder($sucesso, $mensagem, $status = 200)
+    {
+        http_response_code($status);
+
+        echo json_encode([
+            "sucesso" => $sucesso,
+            "mensagem" => $mensagem
+        ], JSON_UNESCAPED_UNICODE);
+
+        exit;
+    }
+
+    public function login()
+    {
+        header("Content-Type: application/json; charset=utf-8");
+
+        if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+            $this->responder(
+                false,
+                "Método de requisição inválido.",
+                405
+            );
         }
 
-        public function login()
-        {
-            
-            if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-                exit("Método de requisição inválido.");
-            }
+        $email = trim($_POST["emailUser"] ?? "");
+        $senha = $_POST["password"] ?? "";
 
+        if ($email === "" || $senha === "") {
+            $this->responder(
+                false,
+                "Preencha todos os campos.",
+                400
+            );
+        }
 
-            $email = $_POST["email"] ?? null;
-            $senha = $_POST["password"] ?? null;
-
-        
+        try {
             $usuario = $this->conversor->convertToUsuario(
                 null,
                 null,
@@ -35,26 +61,42 @@
                 $senha
             );
 
-        
             $resultado = $this->usuario_service->loginUsuario($usuario);
 
-        
-            if ($resultado !== false) {
-                session_start();
-
-                $_SESSION["idUsuario"] = $resultado["idUsuario"];
-                $_SESSION["nomeUsuario"] = $resultado["nome"];
-
-                header("Location: ../../../public/pages/home.php");
-                exit;
+            if ($resultado === false || $resultado === null) {
+                $this->responder(
+                    false,
+                    "E-mail ou senha incorretos.",
+                    401
+                );
             }
 
-            echo "Email ou senha incorretos.";
+            session_regenerate_id(true);
+
+            $_SESSION["usuario"] = [
+                "idUsuario" => $resultado["idUsuario"],
+                "nome" => $resultado["nome"],
+                "email" => $resultado["email"]
+            ];
+
+            $this->responder(
+                true,
+                "Login realizado com sucesso!"
+            );
+
+        } catch (Throwable $erro) {
+            error_log("Erro ao realizar login: " . $erro->getMessage());
+
+            $this->responder(
+                false,
+                "Ocorreu um erro ao realizar o login.",
+                500
+            );
         }
     }
+}
 
-
-    $controller = new loginUsuario();
-    $controller->login();
+$controller = new loginUsuario();
+$controller->login();
 
 ?>
