@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -29,60 +30,62 @@
                     Avaliar
                 </h4>
 
-                <button type="button" id="close-avaliacao" aria-label="Fechar">
+                <button
+                    type="button"
+                    id="close-avaliacao"
+                    aria-label="Fechar">
                     X
                 </button>
 
             </div>
 
-
             <div class="estrelas">
 
-                <button type="button" class="btn-avaliar" value="1" aria-label="1 estrela">
+                <button type="button" class="btn-avaliar" value="2" aria-label="2 pontos">
                     <i class="bi bi-star-fill"></i>
                 </button>
 
-
-                <button type="button" class="btn-avaliar" value="2" aria-label="2 estrelas">
+                <button type="button" class="btn-avaliar" value="4" aria-label="4 pontos">
                     <i class="bi bi-star-fill"></i>
                 </button>
 
-
-                <button type="button" class="btn-avaliar" value="3" aria-label="3 estrelas">
+                <button type="button" class="btn-avaliar" value="6" aria-label="6 pontos">
                     <i class="bi bi-star-fill"></i>
                 </button>
 
-
-                <button type="button" class="btn-avaliar" value="4" aria-label="4 estrelas">
+                <button type="button" class="btn-avaliar" value="8" aria-label="8 pontos">
                     <i class="bi bi-star-fill"></i>
                 </button>
 
-
-                <button type="button" class="btn-avaliar" value="5" aria-label="5 estrelas">
+                <button type="button" class="btn-avaliar" value="10" aria-label="10 pontos">
                     <i class="bi bi-star-fill"></i>
                 </button>
 
             </div>
-
 
             <div class="container-fluid" id="campo-descricao">
 
                 <header class="header">
 
-                    <h4 class="tilte">Comente</h4>
+                    <h4 class="title">
+                        Comente
+                    </h4>
+
                 </header>
 
-               <textarea class="input-comentario" maxlength="1000"></textarea>
+                <textarea
+                    class="input-comentario"
+                    maxlength="1000"
+                    placeholder="Escreva um comentário (opcional)...">
+                </textarea>
 
             </div>
-
 
             <div id="options">
 
                 <button type="button" id="cancelar">
                     Cancelar
                 </button>
-
 
                 <button type="button" id="enviar">
                     Enviar

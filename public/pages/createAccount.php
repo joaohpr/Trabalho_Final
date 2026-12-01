@@ -1,5 +1,6 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
@@ -20,7 +21,13 @@
                 Create Account
             </header>
 
-            <form id="formCreateAccount" action="/backend/controller/usuario/" method="POST" name="cadastro">
+            <!-- MENSAGENS -->
+            <div id="create-account-feedback"></div>
+
+            <form
+                id="formCreateAccount"
+                method="POST"
+                name="cadastro">
 
                 <div id="input-container">
 
@@ -38,8 +45,8 @@
                                 name="username"
                                 class="inputs"
                                 placeholder="Username"
-                                required
-                            >
+                                maxlength="100"
+                                required>
 
                         </div>
 
@@ -55,8 +62,7 @@
                                 name="email"
                                 class="inputs"
                                 placeholder="Email"
-                                required
-                            >
+                                required>
 
                         </div>
 
@@ -76,8 +82,8 @@
                                 name="password"
                                 class="inputs"
                                 placeholder="Password"
-                                required
-                            >
+                                minlength="8"
+                                required>
 
                         </div>
 
@@ -93,8 +99,8 @@
                                 name="confirm-password"
                                 class="inputs"
                                 placeholder="Confirm Password"
-                                required
-                            >
+                                minlength="8"
+                                required>
 
                         </div>
 
@@ -102,7 +108,10 @@
 
                     <div class="row-btn">
 
-                        <button type="submit" id="buttonCreateAccount" class="buttons">
+                        <button
+                            type="submit"
+                            id="buttonCreateAccount"
+                            class="buttons">
                             Create Account
                         </button>
 
@@ -124,8 +133,7 @@
                     class="knowMore-ancora"
                     href="https://github.com/joaohpr/Trabalho_Final"
                     target="_blank"
-                    rel="noopener noreferrer"
-                >
+                    rel="noopener noreferrer">
                     Know More
                 </a>
 
@@ -135,8 +143,8 @@
 
     </div>
 
-    <script src="../javaScript/lib/jquery-4.0.0.js"></script>
-    <script src="../javaScript/createaccountToHome.js"></script>
+    <script src="../js/lib/jquery-4.0.0.js"></script>
+    <script src="../js/createaccountToHome.js"></script>
 
 </body>
 

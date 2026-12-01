@@ -1,0 +1,219 @@
+
+* {
+    box-sizing: border-box;
+}
+
+/* CONTAINER */
+
+#GlobalContainer {
+    width: 100%;
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    background: #0d0d0f;
+    color: white;
+}
+
+/* CABEÇALHO */
+
+#GlobalContainer #header {
+    width: 100%;
+    min-height: 70px;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    padding: 15px 4%;
+
+    background: #151519;
+
+    border-bottom: 1px solid #292930;
+    box-shadow: 0 2px 15px rgba(0, 0, 0, 0.4);
+}
+
+#headerText {
+    margin: 0;
+
+    color: deepskyblue;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+/* BOTÃO VOLTAR */
+
+#GlobalContainer #backButton {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-right: 20px;
+    padding: 0;
+
+    border: none;
+    border-radius: 8px;
+
+    background: #292930;
+    color: white;
+
+    font-size: 22px;
+
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#GlobalContainer #backButton:hover {
+    background: #dc3545;
+    transform: scale(1.05);
+}
+
+/* CARDS */
+
+#ContainerCards {
+    flex: 1;
+
+    width: 100%;
+
+    margin: 0;
+    padding: 30px 4%;
+
+    display: grid;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    align-content: start;
+
+    gap: 22px;
+
+    background: #0d0d0f;
+}
+
+/* CARD DE AVALIAÇÃO */
+
+.card-avaliacao {
+    min-width: 0;
+    min-height: 220px;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 15px;
+
+    padding: 22px;
+
+    border: 1px solid rgba(0, 191, 255, 0.2);
+    border-radius: 14px;
+
+    background: #1e1e24;
+
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.35);
+
+    transition: 0.25s;
+}
+
+.card-avaliacao:hover {
+    transform: translateY(-4px);
+
+    border-color: deepskyblue;
+
+    box-shadow: 0 5px 20px rgba(0, 191, 255, 0.15);
+}
+
+/* TÍTULO DO FILME */
+
+.titulo-filme {
+    margin: 0;
+
+    color: deepskyblue;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+/* NOTA */
+
+.nota-avaliacao {
+    color: #ffd700;
+
+    font-size: 17px;
+    font-weight: bold;
+}
+
+/* TEXTO */
+
+.texto-avaliacao {
+    color: rgba(255, 255, 255, 0.85);
+
+    font-size: 15px;
+    line-height: 1.6;
+
+    overflow-wrap: break-word;
+}
+
+/* DATA */
+
+.data-avaliacao {
+    margin-top: auto;
+
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 12px;
+}
+
+/* TABLET */
+
+@media (max-width: 1100px) {
+    #ContainerCards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    #ContainerCards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 25px 20px;
+        gap: 16px;
+    }
+
+    #headerText {
+        font-size: 24px;
+    }
+
+    .card-avaliacao {
+        padding: 18px;
+    }
+}
+
+/* CELULAR */
+
+@media (max-width: 500px) {
+    #GlobalContainer #header {
+        padding: 12px 15px;
+    }
+
+    #headerText {
+        font-size: 20px;
+    }
+
+    #ContainerCards {
+        grid-template-columns: 1fr;
+        padding: 18px 15px;
+        gap: 15px;
+    }
+
+    .card-avaliacao {
+        min-height: 180px;
+    }
+
+    .titulo-filme {
+        font-size: 18px;
+    }
+
+    .texto-avaliacao {
+        font-size: 14px;
+    }
+}

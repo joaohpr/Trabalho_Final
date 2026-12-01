@@ -1,262 +1,210 @@
-<!DOCTYPE html>
 
-<html lang="pt-BR">
+<?php
 
-<head>
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
-    <!-- ==================================================
-         CONFIGURAÇÕES BÁSICAS
-         ================================================== -->
+$usuario = $_SESSION['usuario'] ?? null;
 
-    <meta charset="UTF-8">
+if (!$usuario) {
+    header("Location: login.php");
+    exit;
+}
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+$nome = htmlspecialchars($usuario['nome'] ?? '', ENT_QUOTES, 'UTF-8');
+$email = htmlspecialchars($usuario['email'] ?? '', ENT_QUOTES, 'UTF-8');
 
-    <title>Profile</title>
+?>
 
+<div id="profile-window">
 
-    <!-- ==================================================
-         FONT AWESOME
-         ================================================== -->
+    <div class="profile-header">
+        <h2>Meu perfil</h2>
+    </div>
 
-    <link
-        rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-    >
+    <div class="profile-content">
 
+        <div id="profile-feedback" class="mb-3" role="alert"></div>
 
-    <!-- ==================================================
-         BOOTSTRAP
-         ================================================== -->
+        <!-- INFORMAÇÕES DO USUÁRIO -->
 
-    <link
-        rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-    >
+        <section class="profile-section">
 
+            <h3>Informações pessoais</h3>
 
-    <!-- ==================================================
-         CSS DO PERFIL
-         ================================================== -->
+            <div class="mb-3">
+                <label for="profile-email" class="form-label">
+                    Email
+                </label>
 
-    <link
-        rel="stylesheet"
-        href="../css/windowProfile.css"
-    >
-
-</head>
-
-
-<body>
-
-
-    <!-- ==================================================
-         CONTAINER GLOBAL
-         ================================================== -->
-
-    <div
-        id="Global"
-        class="container-fluid"
-    >
-
-
-        <!-- ==================================================
-             CONTAINER DO CONTEÚDO
-             ================================================== -->
-
-        <div
-            id="container-content"
-            class="container-fluid"
-        >
-
-
-            <!-- ==================================================
-                 HEADER
-                 ================================================== -->
-
-            <div id="header">
-
-
-                <!-- Botão fechar -->
-
-                <button
-                    id="btn-close"
-                    class="btn btn-danger"
-                    type="button"
-                    aria-label="Fechar"
-                >
-                    X
-                </button>
-
-
-                <!-- Título -->
-
-                <header class="text-header">
-                    Settings's Profile
-                </header>
-
-
+                <input
+                    type="email"
+                    id="profile-email"
+                    class="form-control"
+                    value="<?= $email ?>"
+                    readonly>
             </div>
 
+            <!-- ALTERAR NOME -->
 
-            <!-- ==================================================
-                 CONTEÚDO PRINCIPAL
-                 ================================================== -->
+            <form
+                id="profile-name-form"
+                action="../../backend/controller/usuario/atualizarUsuario.php"
+                method="POST">
 
-            <main
-                id="conteudo"
-                class="container-fluid"
-            >
+                <input
+                    type="hidden"
+                    name="acao"
+                    value="atualizarNome">
 
+                <div class="mb-3">
 
-                <!-- ==================================================
-                     FOTO DE PERFIL
-                     ================================================== -->
-
-                <div class="row-edit avatar-row">
-
-
-                    <!-- Foto -->
-
-                    <img
-                        id="prof-avatar-preview"
-                        class="rounded-circle"
-                        src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23333'/%3E%3Ccircle cx='50' cy='38' r='18' fill='%23777'/%3E%3Cpath d='M20 90c0-22 14-36 30-36s30 14 30 36' fill='%23777'/%3E%3C/svg%3E"
-                        alt="Foto de perfil"
-                    >
-
-
-                    <!-- Botão da câmera -->
-
-                    <label
-                        for="prof-avatar-input"
-                        id="prof-avatar-edit"
-                    >
-
-                        <i class="fa-solid fa-camera"></i>
-
+                    <label for="profile-name" class="form-label">
+                        Nome
                     </label>
 
-
-                    <!-- Input da imagem -->
-
-                    <input
-                        type="file"
-                        id="prof-avatar-input"
-                        accept="image/*"
-                        hidden
-                    >
-
-
-                </div>
-
-
-                <!-- ==================================================
-                     NOME
-                     ================================================== -->
-
-                <div class="row-edit">
-
                     <input
                         type="text"
-                        id="input-name"
+                        id="profile-name"
+                        name="nome"
                         class="form-control"
-                        placeholder="Name"
-                        required
-                    >
-
-                    <div class="invalid-feedback">Informe seu nome.</div>
+                        value="<?= $nome ?>"
+                        maxlength="100"
+                        required>
 
                 </div>
 
+                <button
+                    type="submit"
+                    id="profile-name-button"
+                    class="btn btn-primary">
+                    Salvar nome
+                </button>
 
-                <!-- ==================================================
-                     USERNAME
-                     ================================================== -->
+            </form>
 
-                <div class="row-edit">
+        </section>
 
-                    <input
-                        type="text"
-                        id="input-username"
-                        class="form-control"
-                        placeholder="Username"
-                        required
-                    >
+        <hr>
 
-                    <div class="invalid-feedback">Informe seu nome de usuário.</div>
+        <!-- ALTERAR SENHA -->
 
-                </div>
+        <section class="profile-section">
 
+            <h3>Alterar senha</h3>
 
-                <!-- ==================================================
-                     EMAIL
-                     ================================================== -->
+            <form
+                id="profile-password-form"
+                action="../../backend/controller/usuario/atualizarUsuario.php"
+                method="POST">
 
-                <div class="row-edit">
+                <input
+                    type="hidden"
+                    name="acao"
+                    value="atualizarSenha">
 
-                    <input
-                        type="email"
-                        id="input-email"
-                        class="form-control"
-                        placeholder="Email"
-                        required
-                    >
+                <div class="mb-3">
 
-                    <div class="invalid-feedback">Informe um e-mail válido.</div>
-
-                </div>
-
-
-                <!-- ==================================================
-                     SENHA
-                     ================================================== -->
-
-                <div class="row-edit">
+                    <label for="profile-current-password" class="form-label">
+                        Senha atual
+                    </label>
 
                     <input
                         type="password"
-                        id="input-password"
+                        id="profile-current-password"
+                        name="senhaAtual"
                         class="form-control"
-                        placeholder="Password"
-                        minlength="6"
-                        required
-                    >
-
-                    <div class="invalid-feedback">A senha deve ter pelo menos 6 caracteres.</div>
+                        required>
 
                 </div>
 
+                <div class="mb-3">
 
-                <!-- ==================================================
-                     BOTÃO SALVAR
-                     ================================================== -->
+                    <label for="profile-new-password" class="form-label">
+                        Nova senha
+                    </label>
 
-                <div class="row-edit">
-
-                    <button
-                        id="btn-save"
-                        class="btn btn-primary"
-                        type="button"
-                    >
-                        Edit and Save
-                    </button>
+                    <input
+                        type="password"
+                        id="profile-new-password"
+                        name="novaSenha"
+                        class="form-control"
+                        minlength="8"
+                        required>
 
                 </div>
 
+                <div class="mb-3">
 
-            </main>
+                    <label for="profile-confirm-password" class="form-label">
+                        Confirmar nova senha
+                    </label>
 
+                    <input
+                        type="password"
+                        id="profile-confirm-password"
+                        name="confirmarSenha"
+                        class="form-control"
+                        minlength="8"
+                        required>
 
-        </div>
+                </div>
 
+                <button
+                    type="submit"
+                    id="profile-password-button"
+                    class="btn btn-primary">
+                    Alterar senha
+                </button>
+
+            </form>
+
+        </section>
+
+        <hr>
+
+        <!-- EXCLUIR CONTA -->
+
+        <section class="profile-section">
+
+            <h3>Excluir conta</h3>
+
+            <form
+                id="profile-delete-form"
+                action="../../backend/controller/usuario/deletarUsuario.php"
+                method="POST">
+
+                <input
+                    type="hidden"
+                    name="acao"
+                    value="excluirUsuario">
+
+                <div class="mb-3">
+
+                    <label for="profile-delete-password" class="form-label">
+                        Confirme sua senha
+                    </label>
+
+                    <input
+                        type="password"
+                        id="profile-delete-password"
+                        name="senha"
+                        class="form-control"
+                        required>
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn btn-danger">
+                    Excluir conta
+                </button>
+
+            </form>
+
+        </section>
 
     </div>
 
-
-</body>
-
-</html>
+</div>

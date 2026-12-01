@@ -1,46 +1,79 @@
+
 $(document).ready(function () {
 
     $("#formLogin").submit(function (evento) {
 
         evento.preventDefault();
 
-        let username = $("#inputUsername").val().trim();
-        let password = $("#inputPassword").val().trim();
+        const formulario = $(this);
 
-        $("#inputUsername").removeClass("is-valid is-invalid");
+        const email = $("#inputEmail").val().trim();
+        const senha = $("#inputPassword").val();
+
+        const feedback = $("#login-feedback");
+        const botao = $("#buttonLogin");
+
+        $("#inputEmail").removeClass("is-valid is-invalid");
         $("#inputPassword").removeClass("is-valid is-invalid");
 
-        let valido = true;
+        feedback.text("");
 
-        if (username === "") {
+        if (email === "" || senha === "") {
 
-            $("#inputUsername").addClass("is-invalid");
+            if (email === "") {
+                $("#inputEmail").addClass("is-invalid");
+            }
 
-            valido = false;
+            if (senha === "") {
+                $("#inputPassword").addClass("is-invalid");
+            }
 
-        } else {
-
-            $("#inputUsername").addClass("is-valid");
-
-        }
-
-        if (password === "") {
-
-            $("#inputPassword").addClass("is-invalid");
-
-            valido = false;
-
-        } else {
-
-            $("#inputPassword").addClass("is-valid");
-
-        }
-
-        if (!valido) {
+            feedback.text("Preencha todos os campos.");
             return;
         }
 
-        window.location.href = "public/pages/home.php";
+        botao.prop("disabled", true);
+
+        $.ajax({
+
+            url: "../../backend/controller/usuario/loginUsuario.php",
+            method: "POST",
+
+            data: {
+                emailUser: email,
+                password: senha
+            },
+
+            dataType: "json",
+
+            success: function (resposta) {
+
+                feedback.text(resposta.mensagem);
+
+                if (resposta.sucesso) {
+                    window.location.href = "home.php";
+                } else {
+                    $("#inputEmail").addClass("is-invalid");
+                    $("#inputPassword").addClass("is-invalid");
+                }
+
+            },
+
+            error: function (xhr) {
+
+                const resposta = xhr.responseJSON;
+
+                feedback.text(
+                    resposta?.mensagem || "Não foi possível realizar o login."
+                );
+
+            },
+
+            complete: function () {
+                botao.prop("disabled", false);
+            }
+
+        });
 
     });
 

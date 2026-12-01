@@ -7,11 +7,16 @@
     box-sizing: border-box;
 }
 
+html,
 body {
+    width: 100%;
+    min-height: 100%;
     margin: 0;
     padding: 0;
+}
+
+body {
     background-color: rgba(0, 0, 0, 0.808);
-    overflow: hidden;
     font-family: 'Poppins', sans-serif;
 }
 
@@ -21,6 +26,7 @@ body {
 ========================= */
 
 #Global {
+    display: flex;
     width: 100%;
     min-height: 100vh;
     margin: 0;
@@ -29,8 +35,12 @@ body {
 }
 
 #Container-main {
-    height: 100vh;
+    flex: 1;
+    width: calc(100% - 90px);
+    min-width: 0;
+    min-height: 100vh;
     padding: 20px;
+    overflow-x: hidden;
     overflow-y: auto;
     background-color: black;
 }
@@ -42,8 +52,9 @@ body {
 
 #side-Bar {
     position: relative;
+    flex-shrink: 0;
     width: 85px;
-    height: 100vh;
+    min-height: 100vh;
     margin-right: 5px;
     padding: 0;
     background-color: black;
@@ -101,7 +112,7 @@ body {
 
 
 /* =========================
-   HEADERS
+   HEADERS DA HOME
 ========================= */
 
 .headers {
@@ -110,10 +121,9 @@ body {
     font-family: Georgia, 'Times New Roman', Times, serif;
     font-size: 28px;
     text-align: center;
-    
 }
 
-#header{
+#header {
     height: 120px;
 }
 
@@ -213,7 +223,6 @@ body {
     border-color: deepskyblue;
     background-color: rgb(6, 114, 150);
     box-shadow: 0 0 5px deepskyblue;
-    font-size:20px;
     transform: scale(1.05);
 }
 
@@ -299,144 +308,11 @@ body {
 
 
 /* =========================
-   MODAIS E CARD EXPANDIDO
-========================= */
-
-#modal-content {
-    width: 650px;
-    height: 400px;
-}
-
-.container {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    width: 950px;
-    min-height: 550px;
-    max-width: 95vw;
-    max-height: 90vh;
-    padding: 25px;
-    overflow-y: auto;
-    border-radius: 20px;
-    background-color: #1b1b1b;
-    color: white;
-    box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
-    transform: translate(-50%, -50%);
-    z-index: 999;
-    font-family: Arial, Helvetica, sans-serif;
-}
-
-
-/* =========================
-   BARRA SUPERIOR DO CARD
-========================= */
-
-.x-bar {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 10px;
-    padding-bottom: 15px;
-    border-bottom: 1px solid hsl(0, 100%, 42%);
-}
-
-.x-bar header {
-    font-size: 28px;
-    font-weight: bold;
-}
-
-
-/* =========================
-   BOTÃO FECHAR
-========================= */
-
-.close-btn {
-    width: 40px;
-    height: 40px;
-    border: none;
-    border-radius: 50%;
-    background-color: #2c2c2c;
-    color: white;
-    font-size: 18px;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-.close-btn:hover {
-    background-color: crimson;
-    transform: scale(1.03);
-}
-
-
-/* =========================
-   CONTEÚDO INTERNO
-========================= */
-
-.content {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 35px;
-    margin-top: 25px;
-}
-
-.poster {
-    min-width: 100%;
-    margin: 15px 0;
-}
-
-.poster img {
-    width: 100%;
-    border-radius: 14px;
-    object-fit: cover;
-}
-
-.details {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.details p {
-    color: #d1d1d1;
-    font-size: 18px;
-    line-height: 1.6;
-}
-
-
-/* =========================
-   MODAL DE CONFIGURAÇÕES
-========================= */
-
-#modal-window {
-    position: fixed;
-    top: 0;
-    left: 0;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.808);
-    z-index: 9999;
-}
-
-#modal-window #cfg-container {
-    width: 700px;
-    max-width: 90%;
-    max-height: 85vh;
-    padding: 25px;
-    overflow-y: auto;
-    border-radius: 20px;
-    background-color: #1b1b1b;
-    box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
-}
-
-
-/* =========================
    FOOTER
 ========================= */
 
 #footer {
-    height: 5px;
+    min-height: 5px;
     margin: 10px 0 30px;
     background-color: transparent;
     color: white;
@@ -454,19 +330,11 @@ body {
 
 @media (max-width: 768px) {
 
-    body {
-        overflow-x: hidden;
-    }
-
     #Global {
-        display: flex;
         flex-direction: column;
-        width: 100%;
-        min-height: 100vh;
     }
 
     #side-Bar {
-        position: relative;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -492,10 +360,8 @@ body {
 
     #Container-main {
         width: 100%;
-        height: auto;
         min-height: calc(100vh - 60px);
         padding: 15px;
-        overflow-y: visible;
     }
 
     .headers {
@@ -525,6 +391,7 @@ body {
 
     .inputs {
         width: 100%;
+        min-width: 0;
         font-size: 16px;
     }
 
@@ -536,8 +403,6 @@ body {
         padding: 9px 12px;
         font-size: 14px;
     }
-
-    /* GRIDS EM TABLETS */
 
     #CardsZone {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -570,62 +435,7 @@ body {
     }
 
     #footer {
-        height: auto;
         margin: 20px 0;
-    }
-
-    #modal-content {
-        width: 90%;
-        height: auto;
-        max-height: 90vh;
-    }
-
-    .container {
-        width: 92%;
-        max-width: 92%;
-        min-height: auto;
-        max-height: 90vh;
-        padding: 15px;
-    }
-
-    .x-bar {
-        grid-template-columns: 1fr auto;
-        gap: 10px;
-    }
-
-    .x-bar header {
-        font-size: 22px;
-    }
-
-    .content {
-        flex-direction: column;
-        gap: 15px;
-    }
-
-    .poster {
-        width: 100%;
-        min-width: 0;
-    }
-
-    .poster img {
-        max-height: 400px;
-        object-fit: contain;
-    }
-
-    .details {
-        width: 100%;
-    }
-
-    .details p {
-        font-size: 16px;
-        line-height: 1.5;
-    }
-
-    #modal-window #cfg-container {
-        width: 92%;
-        max-width: 92%;
-        max-height: 90vh;
-        padding: 15px;
     }
 }
 
@@ -635,10 +445,6 @@ body {
 ========================= */
 
 @media (max-width: 400px) {
-
-    body {
-        overflow-y: auto;
-    }
 
     #Container-main {
         padding: 10px;
@@ -665,15 +471,7 @@ body {
         width: 100%;
     }
 
-    /* GRIDS EM CELULARES */
-
-    #CardsZone {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-rows: auto;
-        gap: 12px;
-        padding: 10px;
-    }
-
+    #CardsZone,
     #cards-row {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-rows: auto;
@@ -699,31 +497,10 @@ body {
     }
 
     #recommendation-bar {
-        grid-template-rows: none;
+        grid-template-rows: auto auto;
     }
 
-    .container {
-        width: 95%;
-        padding: 12px;
-        border-radius: 12px;
-    }
-
-    .x-bar header {
-        font-size: 19px;
-    }
-
-    .close-btn {
-        width: 35px;
-        height: 35px;
-        font-size: 16px;
-    }
-
-    .details p {
-        font-size: 14px;
-    }
-
-    #modal-window #cfg-container {
-        width: 95%;
-        padding: 12px;
+    #footer {
+        margin: 15px 0;
     }
 }

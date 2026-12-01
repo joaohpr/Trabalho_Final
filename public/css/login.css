@@ -351,37 +351,4 @@ body::before {
 /* RESPONSIVIDADE */
 /* ========================= */
 
-@media (max-width: 480px){
 
-    #containerConteudo{
-        padding: 20px;
-    }
-
-    #Login{
-        padding: 24px;
-    }
-
-    #CineSearch{
-        font-size: 1.5rem;
-    }
-
-    #textLogin{
-        font-size: 1.7rem;
-    }
-
-    .inputs{
-        height: 42px;
-
-        font-size: 14px;
-    }
-
-    #buttonLogin{
-        height: 44px;
-
-        font-size: 14px;
-    }
-
-    #textRodape{
-        font-size: 12px;
-    }
-}

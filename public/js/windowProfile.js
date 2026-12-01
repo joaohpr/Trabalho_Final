@@ -1,70 +1,105 @@
+
 $(document).ready(function () {
 
-    function onDoubleTapOrClick(selector, handler) {
+    // ==================================================
+    // ELEMENTOS
+    // ==================================================
 
-        $(document).on("dblclick", selector, handler);
-
-        var ultimoToque = {};
-
-        $(document).on("touchend", selector, function (evento) {
-
-            var agora = Date.now();
-            var idElemento = $(this).attr("id") || selector;
-            var toqueAnterior = ultimoToque[idElemento] || 0;
-
-            if (agora - toqueAnterior < 300) {
-
-                evento.preventDefault();
-
-                handler.call(this, evento);
-
-            }
-
-            ultimoToque[idElemento] = agora;
-
-        });
-    }
-
-    var modal = $("#modal-window");
-
-    var fieldsSelector =
-        "#input-name, #input-username, #input-email, #input-password";
+    const feedback = $("#profile-feedback");
 
 
-    function validate(field) {
+    // ==================================================
+    // MENSAGENS
+    // ==================================================
 
-        var input = $(field);
+    function mostrarMensagem(mensagem, sucesso) {
 
-        var isValid =
-            field.checkValidity() &&
-            input.val().trim() !== "";
+        feedback
+            .removeClass("text-success text-danger")
+            .addClass(sucesso ? "text-success" : "text-danger")
+            .text(mensagem);
 
-        input
-            .toggleClass("is-valid", isValid)
-            .toggleClass("is-invalid", !isValid);
-
-        return isValid;
     }
 
 
-    onDoubleTapOrClick("#openProfile", function () {
+    // ==================================================
+    // ENVIO AJAX
+    // ==================================================
 
-        modal.load(
-            "windowProfile.php #Global",
-            function (_, status, xhr) {
+    function enviarFormulario(formulario, botao, url, callback) {
 
-                if (status === "error") {
+        const dados = formulario.serialize();
 
-                    console.error(
-                        "Erro ao carregar o perfil:",
-                        xhr.status,
-                        xhr.statusText
-                    );
+        botao.prop("disabled", true);
 
+        $.ajax({
+
+            url: url,
+            method: "POST",
+            data: dados,
+            dataType: "json",
+
+            success: function (resposta) {
+
+                mostrarMensagem(
+                    resposta.mensagem,
+                    resposta.sucesso
+                );
+
+                if (!resposta.sucesso) {
                     return;
                 }
 
-                modal.css("display", "flex");
+                if (callback) {
+                    callback(resposta);
+                }
+
+            },
+
+            error: function (xhr) {
+
+                const mensagem =
+                    xhr.responseJSON?.mensagem ||
+                    "Não foi possível processar a solicitação.";
+
+                mostrarMensagem(mensagem, false);
+
+            },
+
+            complete: function () {
+
+                botao.prop("disabled", false);
+
+            }
+
+        });
+
+    }
+
+
+    // ==================================================
+    // ALTERAR NOME
+    // ==================================================
+
+    $(document).on("submit", "#profile-name-form", function (event) {
+
+        event.preventDefault();
+
+        const formulario = $(this);
+
+        if (!formulario[0].checkValidity()) {
+            formulario[0].reportValidity();
+            return;
+        }
+
+        enviarFormulario(
+            formulario,
+            formulario.find("button[type='submit']"),
+            "../../backend/controller/usuario/atualizarUsuario.php",
+
+            function (resposta) {
+
+                $("#profile-name").val(resposta.nome);
 
             }
         );
@@ -72,81 +107,72 @@ $(document).ready(function () {
     });
 
 
-    modal.on("click", "#btn-close", function () {
+    // ==================================================
+    // ALTERAR SENHA
+    // ==================================================
 
-        modal.hide().empty();
+    $(document).on("submit", "#profile-password-form", function (event) {
 
-    });
+        event.preventDefault();
 
+        const formulario = $(this);
 
-    modal.on("change", "#prof-avatar-input", function (event) {
+        const novaSenha = $("#profile-new-password").val();
+        const confirmarSenha = $("#profile-confirm-password").val();
 
-        var file = event.target.files[0];
-
-        if (!file) {
+        if (!formulario[0].checkValidity()) {
+            formulario[0].reportValidity();
             return;
         }
 
-        if (!file.type.startsWith("image/")) {
+        if (novaSenha !== confirmarSenha) {
 
-            console.error(
-                "O arquivo selecionado não é uma imagem."
-            );
+            mostrarMensagem("As senhas não coincidem.", false);
 
             return;
+
         }
 
-        var imageURL = URL.createObjectURL(file);
+        enviarFormulario(
+            formulario,
+            formulario.find("button[type='submit']"),
+            "../../backend/controller/usuario/atualizarUsuario.php",
 
-        $("#prof-avatar-preview").attr(
-            "src",
-            imageURL
+            function () {
+
+                formulario[0].reset();
+
+            }
         );
 
     });
 
 
-    modal.on(
-        "input blur",
-        fieldsSelector,
-        function () {
+    // ==================================================
+    // EXCLUIR CONTA
+    // ==================================================
 
-            validate(this);
+    $(document).on("submit", "#profile-delete-form", function (event) {
 
-        }
-    );
+        event.preventDefault();
 
+        const formulario = $(this);
 
-    modal.on("click", "#btn-save", function () {
-
-        var fields = modal.find(fieldsSelector);
-
-        var isFormValid =
-            fields.toArray().every(validate);
-
-        if (!isFormValid) {
-
-            fields
-                .filter(".is-invalid")
-                .first()
-                .trigger("focus");
-
+        if (!confirm("Deseja realmente excluir sua conta? Essa ação não pode ser desfeita.")) {
             return;
         }
 
-        var button = $(this);
+        enviarFormulario(
+            formulario,
+            formulario.find("button[type='submit']"),
+            "../../backend/controller/usuario/deletarUsuario.php",
 
-        button
-            .prop("disabled", true)
-            .html(
-                '<span class="spinner-border spinner-border-sm"></span> Salvando...'
-            );
+            function () {
 
-        setTimeout(function () {
+                window.location.href = "login.php";
 
-            window.location.href = "home.html";
-
-        }, 600);
+            }
+        );
 
     });
 
