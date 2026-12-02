@@ -87,7 +87,10 @@ try {
 
         $novoNome = trim($_POST["nome"] ?? "");
 
-        if ($novoNome === "" || mb_strlen($novoNome) > 100) {
+        // Conta os caracteres sem depender da extensão mbstring
+        preg_match_all('/./us', $novoNome, $caracteres);
+
+        if ($novoNome === "" || count($caracteres[0]) > 100) {
             responder(false, "Informe um nome válido.", [], 400);
         }
 

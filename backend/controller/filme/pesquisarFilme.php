@@ -1,8 +1,14 @@
 
 <?php
 
+session_start();
+
 require_once __DIR__ . "/../../model/Filme.php";
+require_once __DIR__ . "/../../model/Usuario.php";
+require_once __DIR__ . "/../../model/Historico_Pesquisa.php";
+
 require_once __DIR__ . "/../../service/Filme_Service.php";
+require_once __DIR__ . "/../../service/Historico_Pesquisa_Service.php";
 
 class pesquisarFilme
 {
@@ -55,6 +61,51 @@ class pesquisarFilme
                 exit;
             }
 
+            // Registrar histórico somente para usuários autenticados.
+            if (isset($_SESSION["usuario"]["idUsuario"])) {
+
+                try {
+
+                    $usuario = new Usuario(
+                        $_SESSION["usuario"]["idUsuario"],
+                        null,
+                        null,
+                        null
+                    );
+
+                    $historico_service = new Historico_Pesquisa_Service();
+
+                    foreach ($filmes as $filme) {
+
+                        if (
+                            !($filme instanceof Filme) ||
+                            !is_numeric($filme->getIdFilme()) ||
+                            $filme->getIdFilme() <= 0
+                        ) {
+                            continue;
+                        }
+
+                        $historico = new Historico_Pesquisa(
+                            null,
+                            $termo,
+                            date("Y-m-d H:i:s"),
+                            $filme,
+                            $usuario
+                        );
+
+                        $historico_service->cadastrarHistorico($historico);
+                    }
+
+                } catch (Throwable $erroHistorico) {
+
+                    error_log(
+                        "Erro ao registrar histórico: " .
+                        $erroHistorico->getMessage()
+                    );
+                }
+            }
+
+            // Organizar resultados para o frontend.
             $resultado = [];
 
             foreach ($filmes as $filme) {
@@ -77,6 +128,10 @@ class pesquisarFilme
             ]);
 
         } catch (Throwable $erro) {
+
+            error_log(
+                "Erro ao pesquisar filmes: " . $erro->getMessage()
+            );
 
             http_response_code(500);
 

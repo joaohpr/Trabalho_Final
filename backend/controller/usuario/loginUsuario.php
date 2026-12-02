@@ -1,11 +1,24 @@
 
 <?php
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_set_cookie_params([
+        "lifetime" => 0,
+        "path" => "/",
+        "domain" => "",
+        "secure" => !empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off",
+        "httponly" => true,
+        "samesite" => "Lax"
+    ]);
+
+    session_start();
+}
 
 require_once __DIR__ . "/../../model/Usuario.php";
 require_once __DIR__ . "/../../service/Usuario_Service.php";
 require_once __DIR__ . "/../../util/ConvertToObject_Util.php";
+
+header("Content-Type: application/json; charset=utf-8");
 
 class loginUsuario
 {
@@ -32,8 +45,6 @@ class loginUsuario
 
     public function login()
     {
-        header("Content-Type: application/json; charset=utf-8");
-
         if ($_SERVER["REQUEST_METHOD"] !== "POST") {
             $this->responder(
                 false,
@@ -71,13 +82,25 @@ class loginUsuario
                 );
             }
 
+            if (
+                !isset($resultado["idUsuario"]) ||
+                !is_numeric($resultado["idUsuario"]) ||
+                (int) $resultado["idUsuario"] <= 0
+            ) {
+                throw new RuntimeException(
+                    "O login não retornou um ID de usuário válido."
+                );
+            }
+
             session_regenerate_id(true);
 
             $_SESSION["usuario"] = [
-                "idUsuario" => $resultado["idUsuario"],
+                "idUsuario" => (int) $resultado["idUsuario"],
                 "nome" => $resultado["nome"],
                 "email" => $resultado["email"]
             ];
+
+            session_write_close();
 
             $this->responder(
                 true,
@@ -85,7 +108,9 @@ class loginUsuario
             );
 
         } catch (Throwable $erro) {
-            error_log("Erro ao realizar login: " . $erro->getMessage());
+            error_log(
+                "Erro ao realizar login: " . $erro->getMessage()
+            );
 
             $this->responder(
                 false,

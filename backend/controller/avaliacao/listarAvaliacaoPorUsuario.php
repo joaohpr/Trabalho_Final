@@ -15,18 +15,26 @@ class listarAvaliacoesPorUsuario
         $this->avaliacao_service = new Avaliacao_Service();
     }
 
-    private function responder($sucesso, $mensagem, $avaliacoes = [], $status = 200)
-    {
+
+    private function responder(
+        $sucesso,
+        $mensagem,
+        $dados = [],
+        $status = 200
+    ) {
         http_response_code($status);
 
-        echo json_encode([
-            "sucesso" => $sucesso,
-            "mensagem" => $mensagem,
-            "avaliacoes" => $avaliacoes
-        ]);
+        echo json_encode(
+            array_merge([
+                "sucesso" => $sucesso,
+                "mensagem" => $mensagem
+            ], $dados),
+            JSON_UNESCAPED_UNICODE
+        );
 
         exit;
     }
+
 
     public function listar()
     {
@@ -66,6 +74,25 @@ class listarAvaliacoesPorUsuario
             );
         }
 
+        $pagina = filter_input(
+            INPUT_GET,
+            "pagina",
+            FILTER_VALIDATE_INT
+        );
+
+        if ($pagina === null) {
+            $pagina = 1;
+        }
+
+        if ($pagina === false || $pagina < 1) {
+            $this->responder(
+                false,
+                "Número de página inválido.",
+                [],
+                400
+            );
+        }
+
         try {
 
             $usuario = new Usuario(
@@ -75,16 +102,36 @@ class listarAvaliacoesPorUsuario
                 null
             );
 
-            $avaliacoes = $this->avaliacao_service
-                ->findAvaliacaoByUsuario($usuario);
+            $resultado = $this->avaliacao_service
+                ->findAvaliacaoByUsuarioPaginada(
+                    $usuario,
+                    $pagina,
+                    5
+                );
+
+            if ($resultado === false) {
+                $this->responder(
+                    false,
+                    "Não foi possível consultar as avaliações.",
+                    [],
+                    500
+                );
+            }
 
             $this->responder(
                 true,
                 "Avaliações consultadas com sucesso.",
-                $avaliacoes ?? []
+                $resultado
             );
 
         } catch (Throwable $erro) {
+
+            error_log(
+                "Erro ao listar avaliações: " .
+                $erro->getMessage() .
+                " | Arquivo: " . $erro->getFile() .
+                " | Linha: " . $erro->getLine()
+            );
 
             $this->responder(
                 false,
@@ -92,7 +139,6 @@ class listarAvaliacoesPorUsuario
                 [],
                 500
             );
-
         }
     }
 }

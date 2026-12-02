@@ -10,12 +10,7 @@ header("Content-Type: application/json; charset=UTF-8");
 
 try {
 
-    if (
-        !isset($_SESSION["usuario"]["idUsuario"]) ||
-        !is_numeric($_SESSION["usuario"]["idUsuario"]) ||
-        $_SESSION["usuario"]["idUsuario"] <= 0
-    ) {
-
+    if (!isset($_SESSION["usuario"]["idUsuario"])) {
         http_response_code(401);
 
         echo json_encode([
@@ -27,7 +22,6 @@ try {
     }
 
     if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-
         http_response_code(405);
 
         echo json_encode([
@@ -38,10 +32,8 @@ try {
         exit;
     }
 
-    $idUsuario = (int) $_SESSION["usuario"]["idUsuario"];
-
     $usuario = new Usuario(
-        $idUsuario,
+        $_SESSION["usuario"]["idUsuario"],
         null,
         null,
         null
@@ -52,20 +44,23 @@ try {
     $resultado = $historico_service
         ->excluirHistoricoPorUsuario($usuario);
 
+    if (!$resultado) {
+        throw new RuntimeException("Não foi possível excluir o histórico.");
+    }
+
     echo json_encode([
-        "sucesso" => (bool) $resultado,
-        "mensagem" => $resultado
-            ? "Histórico excluído com sucesso."
-            : "Não foi possível excluir o histórico."
+        "sucesso" => true,
+        "mensagem" => "Histórico limpo com sucesso."
     ]);
 
 } catch (Throwable $erro) {
+
+    error_log("Erro ao limpar histórico: " . $erro->getMessage());
 
     http_response_code(500);
 
     echo json_encode([
         "sucesso" => false,
-        "mensagem" => "Erro ao excluir histórico."
+        "mensagem" => "Erro ao limpar o histórico."
     ]);
-
 }
