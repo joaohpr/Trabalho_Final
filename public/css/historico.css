@@ -1,0 +1,59 @@
+body {
+    background-color: #121214;
+    color: #f8f9fa;
+    font-family: sans-serif;
+    margin: 0;
+}
+
+/* Ocupa 100% da largura e altura da tela sem centralizar */
+#GlobalContainer {
+    width: 100%;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+#historico-container {
+    background-color: #1a1a1e;
+    border-radius: 10px;
+    padding: 20px;
+    width: 100%;
+    /* Removido o max-width e as margens automáticas que centralizavam */
+}
+
+#historico-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #2a2a2e;
+    padding-bottom: 15px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.historico-acoes {
+    display: flex;
+    gap: 10px;
+}
+
+button {
+    padding: 8px 15px;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+#btn-excluir-historico {
+    background-color: #e50914;
+    color: white;
+}
+
+#btn-voltar-home {
+    background-color: #333;
+    color: white;
+}
+
+button:hover {
+    opacity: 0.9;
+}
