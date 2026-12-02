@@ -74,7 +74,7 @@
             <div id="header">
 
                 <header id="TextHeader" class="headers">
-                    Welcome to the Home Page
+                    Welcome to CineSearch
                 </header>
 
             </div>

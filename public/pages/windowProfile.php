@@ -1,4 +1,3 @@
-
 <?php
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -20,15 +19,29 @@ $email = htmlspecialchars($usuario['email'] ?? '', ENT_QUOTES, 'UTF-8');
 <div id="profile-window">
 
     <div class="profile-header">
+
         <h2>Meu perfil</h2>
 
-        <button
-            type="button"
-            id="logout-button"
-            class="btn btn-outline-danger">
-            <i class="bi bi-box-arrow-right"></i>
-            Sair da conta
-        </button>
+        <div class="d-flex gap-2">
+
+            <button
+                type="button"
+                id="btn-voltar-home"
+                class="btn btn-outline-primary">
+                <i class="bi bi-house"></i>
+                Home
+            </button>
+
+            <button
+                type="button"
+                id="logout-button"
+                class="btn btn-outline-danger">
+                <i class="bi bi-box-arrow-right"></i>
+                Sair da conta
+            </button>
+
+        </div>
+
     </div>
 
     <div class="profile-content">
@@ -42,6 +55,7 @@ $email = htmlspecialchars($usuario['email'] ?? '', ENT_QUOTES, 'UTF-8');
             <h3>Informações pessoais</h3>
 
             <div class="mb-3">
+
                 <label for="profile-email" class="form-label">
                     Email
                 </label>
@@ -52,6 +66,7 @@ $email = htmlspecialchars($usuario['email'] ?? '', ENT_QUOTES, 'UTF-8');
                     class="form-control"
                     value="<?= $email ?>"
                     readonly>
+
             </div>
 
             <!-- ALTERAR NOME -->
