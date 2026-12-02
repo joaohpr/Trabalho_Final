@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="../css/popupCards.css">
     <link rel="stylesheet" href="../css/windowCards.css">
     <link rel="stylesheet" href="../css/windowProfile.css">
-    <link rel="stylesheet" href="../css/windowMenu.css">
+    <link rel="stylesheet" href="../css/historico.css">
 </head>
 
 <body>
@@ -51,6 +51,17 @@
                     data-pagina="avaliacoes">
 
                     <i class="fa-solid fa-comments"></i>
+
+                </button>
+
+                <button
+                    class="button-sideBar"
+                    id="openHistorico"
+                    type="button"
+                    title="Histórico"
+                    data-pagina="historico">
+
+                    <i class="fa-solid fa-clock-rotate-left"></i>
 
                 </button>
 
@@ -121,20 +132,6 @@
             </div>
 
             <div id="CardsZone"></div>
-
-            <div id="recommendation-bar">
-
-                <div id="header-recommendation">
-
-                    <header class="headers" id="header-recommended">
-                        Recommended for You
-                    </header>
-
-                </div>
-
-                <div id="cards-row"></div>
-
-            </div>
 
             <footer id="footer">
 

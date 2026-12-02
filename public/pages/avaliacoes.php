@@ -3,7 +3,6 @@
 <html lang="pt-BR">
 
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -16,7 +15,6 @@
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
 
     <link rel="stylesheet" href="../css/avaliacoes.css">
-
 </head>
 
 <body>
@@ -42,15 +40,16 @@
             </header>
 
             <div id="avaliacoes-mensagem" class="my-3">
-
                 Carregando avaliações...
-
             </div>
 
             <div id="lista-avaliacoes">
-
                 <!-- As avaliações serão inseridas pelo JavaScript. -->
+            </div>
 
+            <div
+                id="paginacao-avaliacoes"
+                class="d-flex justify-content-center align-items-center flex-wrap gap-2 my-4">
             </div>
 
         </div>
@@ -58,5 +57,4 @@
     </div>
 
 </body>
-
 </html>

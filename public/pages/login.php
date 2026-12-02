@@ -38,7 +38,7 @@
                     <div class="divInput">
 
                         <label for="inputEmail" class="labelInput">
-                            Username
+                            Email
                         </label>
 
                         <input

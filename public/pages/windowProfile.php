@@ -21,6 +21,14 @@ $email = htmlspecialchars($usuario['email'] ?? '', ENT_QUOTES, 'UTF-8');
 
     <div class="profile-header">
         <h2>Meu perfil</h2>
+
+        <button
+            type="button"
+            id="logout-button"
+            class="btn btn-outline-danger">
+            <i class="bi bi-box-arrow-right"></i>
+            Sair da conta
+        </button>
     </div>
 
     <div class="profile-content">

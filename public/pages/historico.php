@@ -59,7 +59,11 @@
 
             </header>
 
-            <div id="historico-mensagem" role="status"></div>
+            <div
+                id="historico-mensagem"
+                role="status"
+                aria-live="polite">
+            </div>
 
             <section id="lista-historico">
 
@@ -68,6 +72,11 @@
                 </p>
 
             </section>
+
+            <div
+                id="paginacao-historico"
+                class="d-flex justify-content-center flex-wrap gap-2 mt-4">
+            </div>
 
         </section>
 
