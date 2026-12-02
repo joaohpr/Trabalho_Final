@@ -8,17 +8,15 @@
     box-sizing: border-box;
 }
 
-
 /* ========================= */
 /* BODY */
 /* ========================= */
 
 body {
-    font-family: Arial, sans-serif;
-
-    background-color: rgb(10, 10, 10);
+    font-family: 'Poppins', Arial, sans-serif;
+    background-color: #08090c;
+    color: #f1f5f9;
 }
-
 
 /* ========================= */
 /* CONTAINER GLOBAL */
@@ -27,15 +25,13 @@ body {
 #global-container {
     width: 100%;
     min-height: 100vh;
-
     display: grid;
     grid-template-rows: 1fr auto;
-
     justify-items: center;
     align-items: center;
-
     position: relative;
     overflow: hidden;
+    padding: 20px 0;
 }
 
 /* ========================= */
@@ -44,19 +40,14 @@ body {
 
 #global-container::before {
     content: "";
-
     position: absolute;
     inset: -20px;
-
     background-image: url('../img/CineSearch.png');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-
-    filter: blur(10px);
-
-    transform: scale(1.05);
-
+    filter: blur(14px) brightness(0.45);
+    transform: scale(1.06);
     z-index: -2;
 }
 
@@ -66,12 +57,9 @@ body {
 
 #global-container::after {
     content: "";
-
     position: absolute;
     inset: 0;
-
-    background-color: rgba(0, 0, 0, 0.35);
-
+    background: radial-gradient(circle at center, rgba(17, 133, 254, 0.12) 0%, rgba(8, 9, 12, 0.85) 85%);
     z-index: -1;
 }
 
@@ -81,40 +69,32 @@ body {
 
 #container {
     width: 600px;
-
-    padding: 20px;
-
-    border-radius: 12px;
-
+    padding: 32px 28px;
+    border-radius: 18px;
     display: flex;
     flex-direction: column;
     align-items: center;
-
-    background-color: rgba(30, 30, 30, 0.90);
-
+    background-color: rgba(15, 18, 24, 0.92);
+    border: 1px solid rgba(17, 133, 254, 0.25);
     box-shadow:
-        0 0 20px rgba(0, 0, 0, 0.5),
-        0 0 10px rgba(0, 191, 255, 0.15);
-
-    backdrop-filter: blur(5px);
+        0 20px 50px rgba(0, 0, 0, 0.8),
+        0 0 25px rgba(17, 133, 254, 0.15);
+    backdrop-filter: blur(12px);
 }
-
 
 /* ========================= */
 /* TITULO */
 /* ========================= */
 
 #textHeader {
-    font-size: 36px;
-    font-weight: bold;
-
-    color: deepskyblue;
-
+    font-size: 34px;
+    font-weight: 700;
+    color: #1185fe;
     text-align: center;
-
-    margin-bottom: 20px;
+    margin-bottom: 24px;
+    letter-spacing: -0.5px;
+    text-shadow: 0 0 20px rgba(17, 133, 254, 0.35);
 }
-
 
 /* ========================= */
 /* CONTAINER INPUTS */
@@ -122,12 +102,9 @@ body {
 
 #input-container {
     width: 100%;
-
     display: grid;
-
     gap: 15px;
 }
-
 
 /* ========================= */
 /* LINHAS */
@@ -136,43 +113,34 @@ body {
 .row-input {
     display: grid;
     grid-template-columns: 1fr 1fr;
-
     gap: 10px;
 }
-
 
 /* ========================= */
 /* BOX INPUT */
 /* ========================= */
 
 .box-input {
-    padding: 20px;
-
+    padding: 12px 16px;
     display: flex;
     flex-direction: column;
-
     gap: 8px;
 }
-
 
 /* ========================= */
 /* LABEL */
 /* ========================= */
 
 .label-input {
-    color: white;
-
-    font-size: 16px;
-
-    font-weight: b
+    color: #e2e8f0;
+    font-size: 14px;
+    font-weight: 600;
+    transition: color 0.25s ease;
 }
 
 .label-input:hover {
-    color: deepskyblue;
-
-    transition: color 0.3s;
+    color: #38a3ff;
 }
-
 
 /* ========================= */
 /* INPUT */
@@ -180,46 +148,35 @@ body {
 
 .inputs {
     width: 100%;
-
-    padding: 10px;
-
-    border: 2px solid rgba(255, 255, 255, 0.15);
-    border-radius: 15px;
-
+    padding: 12px 14px;
+    border: 1.5px solid rgba(148, 163, 184, 0.2);
+    border-radius: 12px;
     outline: none;
-
-    background-color: rgba(85, 81, 81, 0.35);
-
-    color: white;
+    background-color: #0a0c10;
+    color: #ffffff;
     font-size: 15px;
-
     transition:
-        transform 0.3s,
-        box-shadow 0.3s,
-        border-color 0.3s;
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        border-color 0.25s ease,
+        background-color 0.25s ease;
 }
 
 .inputs::placeholder {
-    color: rgba(255, 255, 255, 0.6);
-}
-
-.inputs:focus {
-    border-color: deepskyblue;
-
-    box-shadow: 0 0 5px deepskyblue;
-
-    transform: scale(1.02);
+    color: #64748b;
 }
 
 .inputs:hover {
-    border-color: deepskyblue;
-
-    box-shadow: 0 0 5px deepskyblue;
-    font-size: 18px;
-
-    transform: scale(1.02);
+    border-color: rgba(17, 133, 254, 0.6);
+    background-color: #0d1016;
 }
 
+.inputs:focus {
+    border-color: #1185fe;
+    background-color: #0d1016;
+    box-shadow: 0 0 0 3px rgba(17, 133, 254, 0.22);
+    transform: translateY(-1px);
+}
 
 /* ========================= */
 /* BOTAO */
@@ -229,46 +186,37 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-
-    margin-top: 20px;
+    margin-top: 24px;
 }
 
 .buttons {
-    width: 50%;
-    height: 60px;
-
+    width: 55%;
+    height: 52px;
     border: none;
-    border-radius: 35px;
-
+    border-radius: 30px;
     cursor: pointer;
-
-    background-color: deepskyblue;
-
-    color: black;
-
-    font-size: 15px;
-    font-weight: bold;
-
+    background: linear-gradient(135deg, #1185fe, #0066cc);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    box-shadow: 0 6px 20px rgba(17, 133, 254, 0.35);
     transition:
-        transform 0.3s,
-        box-shadow 0.3s,
-        opacity 0.3s;
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        filter 0.25s ease;
 }
 
 .buttons:hover {
-    transform: scale(1.03);
-
-    box-shadow: 0 0 14px deepskyblue;
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+    box-shadow: 0 10px 25px rgba(17, 133, 254, 0.55);
 }
 
 .buttons:active {
-    opacity: 0.8;
-
-    box-shadow: 0 0 10px deepskyblue;
-
     transform: scale(0.98);
+    box-shadow: 0 4px 12px rgba(17, 133, 254, 0.3);
 }
-
 
 /* ========================= */
 /* RODAPE */
@@ -276,41 +224,37 @@ body {
 
 #rodape {
     width: 100%;
-
     padding: 16px;
-
     text-align: center;
-
     background-color: transparent;
 }
 
 #textRodape {
-    color: rgba(255, 255, 255, 0.7);
+    color: #94a3b8;
+    font-size: 14px;
 }
 
 .knowMore-ancora {
     margin-left: 5px;
-
-    color: deepskyblue;
-
+    color: #38a3ff;
     text-decoration: none;
-
-    font-weight: bold;
+    font-weight: 600;
+    transition: color 0.2s;
 }
 
 .knowMore-ancora:hover {
+    color: #1185fe;
     text-decoration: underline;
 }
-
 
 /* ========================= */
 /* RESPONSIVIDADE */
 /* ========================= */
 
 @media (max-width: 768px) {
-
     #container {
-        width: 90%;
+        width: 92%;
+        padding: 24px 18px;
     }
 
     .row-input {
@@ -322,6 +266,10 @@ body {
     }
 
     .box-input {
-        padding: 10px;
+        padding: 8px 10px;
+    }
+
+    .buttons {
+        width: 80%;
     }
 }

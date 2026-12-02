@@ -1,4 +1,3 @@
-
 * {
     box-sizing: border-box;
 }
@@ -8,12 +7,10 @@
 #GlobalContainer {
     width: 100%;
     min-height: 100vh;
-
     display: flex;
     flex-direction: column;
-
-    background: #0d0d0f;
-    color: white;
+    background: #08090c;
+    color: #f1f5f9;
 }
 
 /* CABEÇALHO */
@@ -21,25 +18,26 @@
 #GlobalContainer #header {
     width: 100%;
     min-height: 70px;
-
     display: flex;
     align-items: center;
     justify-content: flex-start;
-
     padding: 15px 4%;
-
-    background: #151519;
-
-    border-bottom: 1px solid #292930;
-    box-shadow: 0 2px 15px rgba(0, 0, 0, 0.4);
+    background: rgba(15, 18, 24, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(17, 133, 254, 0.22);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+    position: sticky;
+    top: 0;
+    z-index: 100;
 }
 
 #headerText {
     margin: 0;
-
-    color: deepskyblue;
+    color: #1185fe;
     font-size: 28px;
-    font-weight: bold;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    text-shadow: 0 0 20px rgba(17, 133, 254, 0.35);
 }
 
 /* BOTÃO VOLTAR */
@@ -48,50 +46,40 @@
     width: 42px;
     height: 42px;
     flex-shrink: 0;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     margin-right: 20px;
     padding: 0;
-
-    border: none;
-    border-radius: 8px;
-
-    background: #292930;
-    color: white;
-
-    font-size: 22px;
-
+    border: 1px solid rgba(17, 133, 254, 0.25);
+    border-radius: 10px;
+    background: #131720;
+    color: #f1f5f9;
+    font-size: 20px;
     cursor: pointer;
-    transition: 0.2s;
+    transition: all 0.25s ease;
 }
 
 #GlobalContainer #backButton:hover {
-    background: #dc3545;
-    transform: scale(1.05);
+    background: #1185fe;
+    border-color: #38a3ff;
+    color: #ffffff;
+    box-shadow: 0 0 15px rgba(17, 133, 254, 0.5);
+    transform: translateX(-2px);
 }
 
 /* CARDS */
 
 #ContainerCards {
     flex: 1;
-
     width: 100%;
-
     margin: 0;
     padding: 30px 4%;
-
     display: grid;
-
     grid-template-columns: repeat(4, minmax(0, 1fr));
-
     align-content: start;
-
     gap: 22px;
-
-    background: #0d0d0f;
+    background: radial-gradient(circle at top center, #0e1420 0%, #08090c 65%);
 }
 
 /* CARD DE AVALIAÇÃO */
@@ -99,59 +87,49 @@
 .card-avaliacao {
     min-width: 0;
     min-height: 220px;
-
     display: flex;
     flex-direction: column;
-
     gap: 15px;
-
     padding: 22px;
-
-    border: 1px solid rgba(0, 191, 255, 0.2);
-    border-radius: 14px;
-
-    background: #1e1e24;
-
-    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.35);
-
-    transition: 0.25s;
+    border: 1px solid rgba(17, 133, 254, 0.2);
+    border-radius: 16px;
+    background: linear-gradient(145deg, #11151d, #0c0e14);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    transition: all 0.25s ease;
 }
 
 .card-avaliacao:hover {
-    transform: translateY(-4px);
-
-    border-color: deepskyblue;
-
-    box-shadow: 0 5px 20px rgba(0, 191, 255, 0.15);
+    transform: translateY(-5px);
+    border-color: #1185fe;
+    background: linear-gradient(145deg, #141a24, #0e1118);
+    box-shadow: 0 10px 28px rgba(17, 133, 254, 0.2);
 }
 
 /* TÍTULO DO FILME */
 
 .titulo-filme {
     margin: 0;
-
-    color: deepskyblue;
+    color: #38a3ff;
     font-size: 20px;
-    font-weight: bold;
+    font-weight: 700;
+    line-height: 1.3;
 }
 
 /* NOTA */
 
 .nota-avaliacao {
-    color: #ffd700;
-
-    font-size: 17px;
-    font-weight: bold;
+    color: #f5c518;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
 }
 
 /* TEXTO */
 
 .texto-avaliacao {
-    color: rgba(255, 255, 255, 0.85);
-
+    color: #cbd5e1;
     font-size: 15px;
     line-height: 1.6;
-
     overflow-wrap: break-word;
 }
 
@@ -159,8 +137,9 @@
 
 .data-avaliacao {
     margin-top: auto;
-
-    color: rgba(255, 255, 255, 0.5);
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    color: #64748b;
     font-size: 12px;
 }
 

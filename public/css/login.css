@@ -2,12 +2,11 @@
 /* RESET GLOBAL */
 /* ========================= */
 
-*{
+* {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
-
 
 /* ========================= */
 /* BODY */
@@ -15,340 +14,266 @@
 
 body {
     min-height: 100vh;
-
-    font-family: Arial, Helvetica, sans-serif;
-
+    font-family: 'Poppins', Arial, Helvetica, sans-serif;
+    background-color: #08090c;
+    color: #f1f5f9;
     position: relative;
     overflow-x: hidden;
 }
 
 body::before {
     content: "";
-
     position: fixed;
     inset: -20px;
-
-    background-image: url("../img/CineSearch.png");
+    background-image: url("../img/image.png");
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
-
-    filter: blur(10px);
-
-    transform: scale(1.05);
-
+    filter: blur(14px) brightness(0.4);
+    transform: scale(1.06);
     z-index: -2;
 }
 
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(17, 133, 254, 0.12) 0%, rgba(8, 9, 12, 0.85) 85%);
+    z-index: -1;
+}
 
 /* ========================= */
 /* CONTAINER GLOBAL */
 /* ========================= */
 
-#continerGlobal{
+#continerGlobal {
     min-height: 100vh;
-
     display: flex;
     flex-direction: column;
 }
-
 
 /* ========================= */
 /* HEADER */
 /* ========================= */
 
-#barraVertical{
+#barraVertical {
     width: 100%;
 }
 
-
-/* titulo superior */
-
-#CineSearch{
+#CineSearch {
     width: 100%;
-
-    padding: 16px;
-
-    background-color: transparent;
-
-    color: white;
-
+    padding: 18px;
+    background-color: rgba(15, 18, 24, 0.75);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(17, 133, 254, 0.2);
+    color: #1185fe;
     text-align: center;
-
     font-size: 2rem;
-    font-weight: bold;
-
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    text-shadow: 0 0 20px rgba(17, 133, 254, 0.4);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
 }
-
 
 /* ========================= */
 /* MAIN */
 /* ========================= */
 
-#containerConteudo{
+#containerConteudo {
     flex: 1;
-
     display: flex;
     justify-content: center;
     align-items: center;
     background-color: transparent;
-
     padding: 40px 20px;
 }
-
 
 /* ========================= */
 /* CARD LOGIN */
 /* ========================= */
 
-#Login{
+#Login {
     width: 100%;
     max-width: 420px;
-
-    padding: 32px;
-
-    border-radius: 18px;
-
-    background-color: rgba(30, 30, 30, 0.90);
-
+    padding: 36px 32px;
+    border-radius: 20px;
+    background-color: rgba(15, 18, 24, 0.92);
+    border: 1px solid rgba(17, 133, 254, 0.28);
     box-shadow:
-        0 0 20px rgba(0, 0, 0, 0.5),
-        0 0 10px rgba(0, 191, 255, 0.15);
-
-    backdrop-filter: blur(5px);
+        0 20px 50px rgba(0, 0, 0, 0.8),
+        0 0 25px rgba(17, 133, 254, 0.15);
+    backdrop-filter: blur(12px);
 }
-
 
 /* ========================= */
 /* FORM */
 /* ========================= */
 
-#formLogin{
+#formLogin {
     display: flex;
     flex-direction: column;
-
-    gap: 40px;
+    gap: 28px;
 }
-
 
 /* ========================= */
 /* TITULO LOGIN */
 /* ========================= */
 
-#textLogin{
-    color: deepskyblue;
-
+#textLogin {
+    color: #1185fe;
     text-align: center;
-
-    font-size: 38px;
-    font-weight: bold;
-
-    margin-bottom: 10px;
+    font-size: 36px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+    text-shadow: 0 0 18px rgba(17, 133, 254, 0.35);
 }
-
 
 /* ========================= */
 /* DIV INPUT */
 /* ========================= */
 
-.divInput{
+.divInput {
     display: flex;
     flex-direction: column;
-
     gap: 8px;
 }
-
 
 /* ========================= */
 /* LABELS */
 /* ========================= */
 
-.labelInput{
-    color: white;
-
-    font-size: 1.25rem;
-    font-weight: bold;
+.labelInput {
+    color: #e2e8f0;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: color 0.25s ease;
 }
 
-.labelInput:hover{
-    color: deepskyblue;
-
-    transition: color 0.3s;
+.labelInput:hover {
+    color: #38a3ff;
 }
 
 /* ========================= */
 /* INPUTS */
 /* ========================= */
 
-.inputs{
+.inputs {
     width: 100%;
-    height: 45px;
-
-    padding: 12px;
-
-    border: 1px solid rgba(128, 128, 128, 0.5);
+    height: 48px;
+    padding: 12px 14px;
+    border: 1.5px solid rgba(148, 163, 184, 0.2);
     border-radius: 12px;
-
     outline: none;
-
-    background-color: rgba(85, 81, 81, 0.35);
-
-    color: white;
-
+    background-color: #0a0c10;
+    color: #ffffff;
     font-size: 15px;
-
     transition:
-        border-color 0.3s,
-        box-shadow 0.3s,
-        transform 0.3s;
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        transform 0.25s ease,
+        background-color 0.25s ease;
 }
 
-
-/* placeholder */
-
-.inputs::placeholder{
-    color: rgba(255, 255, 255, 0.6);
+.inputs::placeholder {
+    color: #64748b;
 }
 
-
-/* focus */
-
-.inputs:focus{
-    border-color: deepskyblue;
-
-    box-shadow: 0 0 12px rgba(0, 191, 255, 0.7);
-
-    transform: scale(1.01);
+.inputs:hover {
+    border-color: rgba(17, 133, 254, 0.6);
+    background-color: #0d1016;
 }
 
-.inputs:hover{
-    transform: scale(1.03);
-
-    border-color: deepskyblue;
-
-    box-shadow: 0 0 10px deepskyblue;
-
-    outline: none;
-
-    font-size: 18px;
+.inputs:focus {
+    border-color: #1185fe;
+    background-color: #0d1016;
+    box-shadow: 0 0 0 3px rgba(17, 133, 254, 0.22);
+    transform: translateY(-1px);
 }
-
 
 /* ========================= */
 /* BOTAO LOGIN */
 /* ========================= */
 
-#buttonLogin{
-    height: 48px;
-
+#buttonLogin {
+    height: 50px;
     border: none;
-    border-radius: 35px;
-
+    border-radius: 30px;
     cursor: pointer;
-
-    background-color: deepskyblue;
-
-    color: black;
-
-    font-size: 15px;
-    font-weight: bold;
-
+    background: linear-gradient(135deg, #1185fe, #0066cc);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    box-shadow: 0 6px 20px rgba(17, 133, 254, 0.35);
     transition:
-        transform 0.3s,
-        box-shadow 0.3s,
-        opacity 0.3s;
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        filter 0.25s ease;
 }
 
-
-/* hover */
-
-#buttonLogin:hover{
-    transform: scale(1.03);
-
-    box-shadow: 0 0 14px deepskyblue;
+#buttonLogin:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+    box-shadow: 0 10px 25px rgba(17, 133, 254, 0.55);
 }
 
-
-/* active */
-
-#buttonLogin:active{
+#buttonLogin:active {
     transform: scale(0.98);
 }
-
 
 /* ========================= */
 /* TEXTO CREATE ACCOUNT */
 /* ========================= */
 
-#createAccount{
-    color: white;
-
+#createAccount {
+    color: #cbd5e1;
     text-align: center;
-
     font-size: 14px;
-
     line-height: 1.5;
 }
-
 
 /* ========================= */
 /* LINK */
 /* ========================= */
 
-#ancoraCreateAccount{
-    color: deepskyblue;
-
+#ancoraCreateAccount {
+    color: #38a3ff;
     text-decoration: none;
-
-    font-weight: bold;
-
-    transition: opacity 0.3s;
+    font-weight: 600;
+    transition: color 0.2s ease;
 }
 
-
-/* hover link */
-
-#ancoraCreateAccount:hover{
+#ancoraCreateAccount:hover {
+    color: #1185fe;
     text-decoration: underline;
 }
-
 
 /* ========================= */
 /* RODAPE */
 /* ========================= */
 
-#rodape{
+#rodape {
     width: 100%;
-
     padding: 16px;
-
     background-color: transparent;
-
     display: flex;
     justify-content: center;
     align-items: center;
 }
 
-
-/* texto rodape */
-
-#textRodape{
-    color: rgba(255, 255, 255, 0.7);
-
+#textRodape {
+    color: #94a3b8;
     font-size: 14px;
-
     text-align: center;
 }
 
-.knowMore-ancora{
+.knowMore-ancora {
     text-decoration: none;
-    color:deepskyblue;
+    color: #38a3ff;
+    font-weight: 600;
 }
 
-
-/* ========================= */
-/* RESPONSIVIDADE */
-/* ========================= */
-
-
+.knowMore-ancora:hover {
+    text-decoration: underline;
+}

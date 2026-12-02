@@ -1,21 +1,16 @@
-
 * {
     box-sizing: border-box;
 }
 
 #container-global {
     position: relative;
-
     width: 100%;
     min-height: 100%;
-
     display: flex;
     flex-direction: column;
-
     padding: 0;
-
-    background: #0d0d0f;
-    color: white;
+    background: #08090c;
+    color: #f1f5f9;
 }
 
 /* CAIXA PRINCIPAL */
@@ -23,13 +18,10 @@
 #caixa {
     width: 100%;
     min-height: 100vh;
-
     display: flex;
     flex-direction: column;
-
     overflow: hidden;
-
-    background: #101014;
+    background: #0a0c10;
 }
 
 /* CABEÇALHO */
@@ -37,26 +29,20 @@
 #cabecalho {
     width: 100%;
     min-height: 70px;
-
     display: flex;
     align-items: center;
     justify-content: flex-start;
-
     gap: 25px;
-
     padding: 12px 30px;
-
-    background: #151519;
-
-    border-bottom: 1px solid #292930;
+    background: #0f1218;
+    border-bottom: 1px solid rgba(17, 133, 254, 0.22);
 }
 
 .h-text {
     margin: 0;
-
-    color: #eee;
-    font-size: 28px;
-    font-weight: 600;
+    color: #38a3ff;
+    font-size: 26px;
+    font-weight: 700;
 }
 
 /* BOTÃO VOLTAR / FECHAR */
@@ -66,28 +52,25 @@
     width: 42px;
     height: 42px;
     flex-shrink: 0;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     padding: 0;
-
-    border: none;
-    border-radius: 8px;
-
-    background: #292930;
-    color: white;
-
-    font-size: 23px;
-
+    border: 1px solid rgba(17, 133, 254, 0.25);
+    border-radius: 10px;
+    background: #141822;
+    color: #f1f5f9;
+    font-size: 21px;
     cursor: pointer;
-    transition: 0.2s;
+    transition: all 0.2s ease;
 }
 
 #close:hover,
 .btn-close-custom:hover {
-    background: #dc3545;
+    background: #1185fe;
+    border-color: #38a3ff;
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(17, 133, 254, 0.5);
     transform: scale(1.05);
 }
 
@@ -101,7 +84,6 @@
 #conteudo {
     width: 100%;
     flex: 1;
-
     overflow-y: auto;
     overflow-x: hidden;
 }
@@ -111,12 +93,16 @@
 }
 
 #conteudo::-webkit-scrollbar-track {
-    background: #101014;
+    background: #08090c;
 }
 
 #conteudo::-webkit-scrollbar-thumb {
-    background: #38383f;
+    background: #1e293b;
     border-radius: 10px;
+}
+
+#conteudo::-webkit-scrollbar-thumb:hover {
+    background: #1185fe;
 }
 
 /* INFORMAÇÕES DO FILME */
@@ -124,19 +110,12 @@
 .filme {
     width: 100%;
     min-height: 430px;
-
     display: flex;
     align-items: center;
-
     gap: 45px;
-
     padding: 45px 6%;
-
-    background: linear-gradient(
-        90deg,
-        #17171d,
-        #101014
-    );
+    background: linear-gradient(120deg, #101622 0%, #08090c 75%);
+    border-bottom: 1px solid rgba(17, 133, 254, 0.15);
 }
 
 /* PÔSTER */
@@ -144,14 +123,11 @@
 #poster {
     width: 230px;
     height: 345px;
-
     flex-shrink: 0;
-
     object-fit: cover;
-
-    border-radius: 10px;
-
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    border-radius: 12px;
+    border: 1px solid rgba(17, 133, 254, 0.25);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75), 0 0 20px rgba(17, 133, 254, 0.12);
 }
 
 /* INFORMAÇÕES */
@@ -163,23 +139,23 @@
 
 #titulo {
     margin: 0 0 12px;
-
-    color: white;
+    color: #ffffff;
     font-size: clamp(28px, 3vw, 42px);
-    font-weight: bold;
+    font-weight: 700;
+    letter-spacing: -0.5px;
 }
 
 #meta {
     margin-bottom: 12px;
-    color: #999;
+    color: #94a3b8;
     font-size: 15px;
 }
 
 #nota {
     margin-bottom: 18px;
-
     color: #f5c518;
     font-size: 19px;
+    font-weight: 700;
 }
 
 /* AÇÕES */
@@ -187,7 +163,6 @@
 .acoes {
     display: flex;
     align-items: center;
-
     gap: 12px;
     margin-bottom: 22px;
 }
@@ -196,33 +171,29 @@
 .btn-curtir {
     width: 44px;
     height: 44px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     padding: 0;
-
-    border: 1px solid #38383f;
-    border-radius: 9px;
-
-    background: #1b1b20;
-    color: #aaa;
-
+    border: 1px solid rgba(17, 133, 254, 0.28);
+    border-radius: 10px;
+    background: #121620;
+    color: #94a3b8;
     font-size: 19px;
-
     cursor: pointer;
-    transition: 0.2s;
+    transition: all 0.2s ease;
 }
 
 .btn-avaliar:hover {
     color: #f5c518;
     border-color: #f5c518;
+    background: rgba(245, 197, 24, 0.1);
 }
 
 .btn-curtir:hover {
-    color: #e63946;
-    border-color: #e63946;
+    color: #1185fe;
+    border-color: #1185fe;
+    background: rgba(17, 133, 254, 0.12);
 }
 
 .btn-avaliar:active,
@@ -234,8 +205,7 @@
 
 #descricao {
     margin: 0;
-
-    color: #ccc;
+    color: #cbd5e1;
     font-size: 16px;
     line-height: 1.7;
 }
@@ -244,17 +214,15 @@
 
 .secao {
     width: 100%;
-
-    padding: 25px 6%;
-
-    border-top: 1px solid #292930;
+    padding: 28px 6%;
+    border-top: 1px solid rgba(17, 133, 254, 0.15);
 }
 
 .secao h2 {
     margin: 0 0 20px;
-
-    color: white;
+    color: #38a3ff;
     font-size: 22px;
+    font-weight: 700;
 }
 
 /* INFORMAÇÕES ADICIONAIS */
@@ -262,21 +230,22 @@
 .informacoes {
     display: flex;
     flex-wrap: wrap;
-
     gap: 60px;
 }
 
 .informacoes small {
     display: block;
-
     margin-bottom: 6px;
-
-    color: #888;
+    color: #64748b;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.6px;
 }
 
 .informacoes p {
     margin: 0;
-    color: #ddd;
+    color: #e2e8f0;
+    font-weight: 500;
 }
 
 /* GÊNEROS */
@@ -288,12 +257,18 @@
 }
 
 #generos .btn {
-    border-color: #38383f;
+    border: 1px solid rgba(17, 133, 254, 0.3);
+    background-color: #11151d;
+    color: #e2e8f0;
+    border-radius: 8px;
+    transition: all 0.2s ease;
 }
 
 #generos .btn:hover {
-    border-color: #0d6efd;
-    background: #0d6efd;
+    border-color: #1185fe;
+    background: #1185fe;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(17, 133, 254, 0.4);
 }
 
 /* POPUP DE AVALIAÇÃO */
@@ -302,7 +277,6 @@
     position: fixed;
     inset: 0;
     z-index: 10000;
-
     display: none;
     justify-content: center;
     align-items: center;
@@ -318,17 +292,14 @@
     }
 
     .h-text {
-        font-size: 23px;
+        font-size: 22px;
     }
 
     .filme {
         flex-direction: column;
         align-items: center;
-
         gap: 25px;
-
         padding: 30px 20px;
-
         text-align: center;
     }
 
@@ -387,10 +358,9 @@
 }
 
 .total-avaliacoes {
-    color: #999;
+    color: #64748b;
     font-size: 13px;
 }
-
 
 /* =========================================
    CONTAINER E GRID
@@ -403,14 +373,10 @@
 
 .grid-avaliacoes {
     display: grid;
-
     grid-template-columns: 1fr;
-
-    row-gap: 25px;
-
+    row-gap: 20px;
     width: 100%;
 }
-
 
 /* =========================================
    CARD DE AVALIAÇÃO
@@ -418,28 +384,21 @@
 
 .card-avaliacao {
     display: flex;
-
     align-items: flex-start;
-
     gap: 22px;
-
     width: 100%;
-
     padding: 20px;
-
-    background-color: #202020;
-
-    border: 1px solid #353535;
-
-    border-radius: 12px;
-
-    transition: border-color 0.2s ease;
+    background-color: #10131a;
+    border: 1px solid rgba(17, 133, 254, 0.2);
+    border-radius: 14px;
+    transition: all 0.25s ease;
 }
 
 .card-avaliacao:hover {
-    border-color: #555;
+    border-color: #1185fe;
+    background-color: #131720;
+    box-shadow: 0 6px 20px rgba(17, 133, 254, 0.12);
 }
-
 
 /* =========================================
    USUÁRIO
@@ -447,62 +406,43 @@
 
 .avaliacao-usuario {
     display: flex;
-
     align-items: center;
-
-    gap: 10px;
-
+    gap: 12px;
     min-width: 170px;
-
     max-width: 170px;
 }
 
 .avatar-usuario {
     display: flex;
-
     align-items: center;
-
     justify-content: center;
-
     width: 42px;
-
     height: 42px;
-
     min-width: 42px;
-
     border-radius: 50%;
-
-    background-color: #383838;
-
-    color: white;
-
-    font-size: 21px;
+    background-color: rgba(17, 133, 254, 0.15);
+    border: 1px solid rgba(17, 133, 254, 0.35);
+    color: #38a3ff;
+    font-size: 20px;
 }
 
 .usuario-info {
     display: flex;
-
     flex-direction: column;
-
     gap: 4px;
-
     min-width: 0;
 }
 
 .usuario-info strong {
-    color: white;
-
+    color: #f8fafc;
     font-size: 13px;
-
     overflow-wrap: anywhere;
 }
 
 .usuario-info small {
-    color: #999;
-
+    color: #64748b;
     font-size: 11px;
 }
-
 
 /* =========================================
    CONTEÚDO
@@ -510,50 +450,37 @@
 
 .avaliacao-conteudo {
     flex: 1;
-
     min-width: 0;
 }
 
 .avaliacao-nota {
     display: flex;
-
     align-items: center;
-
     gap: 8px;
-
     margin-bottom: 10px;
-
-    color: #bbb;
-
+    color: #94a3b8;
     font-size: 12px;
 }
 
 .estrelas {
     display: flex;
-
-    color: #ffc107;
-
+    color: #f5c518;
     letter-spacing: 2px;
-
     font-size: 15px;
 }
 
 .nota-valor {
-    color: white;
+    color: #f8fafc;
+    font-weight: 600;
 }
 
 .avaliacao-comentario {
-    color: #ddd;
-
-    font-size: 13px;
-
+    color: #cbd5e1;
+    font-size: 14px;
     line-height: 1.6;
-
     margin-bottom: 12px;
-
     overflow-wrap: anywhere;
 }
-
 
 /* =========================================
    CURTIDAS
@@ -561,45 +488,33 @@
 
 .avaliacao-acoes {
     display: flex;
-
     align-items: center;
-
     gap: 8px;
 }
 
 .btn-curtir-avaliacao {
     display: flex;
-
     align-items: center;
-
     justify-content: center;
-
-    padding: 3px;
-
+    padding: 4px;
     background: transparent;
-
     border: none;
-
-    color: #aaa;
-
+    color: #64748b;
     font-size: 17px;
-
     cursor: pointer;
-
-    transition: color 0.2s ease;
+    transition: color 0.2s ease, transform 0.2s ease;
 }
 
 .btn-curtir-avaliacao:hover,
 .btn-curtir-avaliacao.curtida-ativa {
-    color: #ff4d6d;
+    color: #1185fe;
+    transform: scale(1.1);
 }
 
 .quantidade-curtidas {
-    color: #aaa;
-
+    color: #94a3b8;
     font-size: 12px;
 }
-
 
 /* =========================================
    SEM AVALIAÇÕES
@@ -607,63 +522,47 @@
 
 .sem-avaliacoes {
     display: flex;
-
     flex-direction: column;
-
     align-items: center;
-
     justify-content: center;
-
     gap: 10px;
-
     width: 100%;
-
     padding: 35px 15px;
-
-    background-color: #202020;
-
-    border: 1px solid #353535;
-
-    border-radius: 12px;
-
-    color: #999;
-
+    background-color: #10131a;
+    border: 1px dashed rgba(17, 133, 254, 0.25);
+    border-radius: 14px;
+    color: #64748b;
     text-align: center;
 }
 
 .sem-avaliacoes i {
     font-size: 30px;
+    color: #1185fe;
+    opacity: 0.7;
 }
 
 .sem-avaliacoes p {
     margin: 0;
-
     font-size: 13px;
 }
-
 
 /* =========================================
    RESPONSIVIDADE
 ========================================= */
 
 @media (max-width: 600px) {
-
     .card-avaliacao {
         flex-direction: column;
-
         gap: 15px;
-
         padding: 16px;
     }
 
     .avaliacao-usuario {
         max-width: 100%;
-
         width: 100%;
     }
 
     .avaliacao-conteudo {
         width: 100%;
     }
-
 }
