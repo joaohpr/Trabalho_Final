@@ -32,52 +32,64 @@ class Filme_Service
             return false;
         }
 
-        // Primeiro, pesquisa no banco local
+        $filmes = [];
+        $idsAdicionados = [];
+
+        // Pesquisa primeiro no banco local.
         $filmesLocais = $this->filme_repository
             ->findFilmeLocalByTitulo($termo);
 
-        if ($filmesLocais !== null) {
-
-            $filmes = [];
+        if (!empty($filmesLocais)) {
 
             foreach ($filmesLocais as $dadosFilme) {
-                $filmes[] = $this->montarFilmeLocal($dadosFilme);
-            }
 
-            return $filmes;
+                $filme = $this->montarFilmeLocal($dadosFilme);
+
+                $chave = "tmdb_" . $filme->getIdTmdb();
+
+                if (isset($idsAdicionados[$chave])) {
+                    continue;
+                }
+
+                $filmes[] = $filme;
+                $idsAdicionados[$chave] = true;
+            }
         }
 
-        // Caso não encontre, consulta a TMDb
+        // Consulta a TMDb em toda pesquisa.
         $resposta = $this->filme_repository->findFilme($termo);
 
         if ($resposta === false || empty($resposta->results)) {
-            return null;
+            return $filmes ?: null;
         }
 
-        $filmes = [];
-
-        // Limita a pesquisa a 15 filmes
-        $resultados = array_slice($resposta->results, 0, 15);
+        // Processa os 20 primeiros resultados da TMDb.
+        $resultados = array_slice($resposta->results, 0, 20);
 
         foreach ($resultados as $dadosFilme) {
 
-            // Verifica se o filme já está cadastrado
+            $chave = "tmdb_" . $dadosFilme->id;
+
+            // Evita duplicações.
+            if (isset($idsAdicionados[$chave])) {
+                continue;
+            }
+
+            // Verifica se o filme já existe no banco.
             $filmeLocal = $this->filme_repository
                 ->findFilmeLocalByTmdbId($dadosFilme->id);
 
             if ($filmeLocal === null) {
 
-                // Obtém a imagem de fundo ou o pôster como alternativa
-                $caminhoImagem = $dadosFilme->backdrop_path
-                    ?? $dadosFilme->poster_path
-                    ?? null;
+                // Obtém o pôster do filme.
+                $caminhoImagem = $dadosFilme->poster_path ?? null;
 
                 if ($caminhoImagem !== null) {
                     $dadosFilme->poster_path =
-                        "https://image.tmdb.org/t/p/w1280" . $caminhoImagem;
+                        "https://image.tmdb.org/t/p/w500" . $caminhoImagem;
                 }
 
-                // Cadastra o filme no banco local
+                // Cadastra o filme.
                 $inserido = $this->filme_repository
                     ->insertFilme($dadosFilme);
 
@@ -85,7 +97,7 @@ class Filme_Service
                     continue;
                 }
 
-                // Recupera o cadastro local
+                // Recupera o filme cadastrado.
                 $filmeLocal = $this->filme_repository
                     ->findFilmeLocalByTmdbId($dadosFilme->id);
             }
@@ -94,14 +106,16 @@ class Filme_Service
                 continue;
             }
 
-            // Cria as associações dos gêneros
+            // Cadastra os gêneros do filme.
             $this->cadastrarGenerosDoFilme(
                 $dadosFilme,
-                $filmeLocal['idFilme']
+                $filmeLocal['id']
             );
 
-            // Converte os dados para objeto Filme
+            // Converte para objeto Filme.
             $filmes[] = $this->montarFilmeLocal($filmeLocal);
+
+            $idsAdicionados[$chave] = true;
         }
 
         return $filmes ?: null;
@@ -120,9 +134,10 @@ class Filme_Service
             $dados['imagem']
         );
 
-        $filme->setIdFilme($dados['idFilme']);
+        // Utiliza o ID real da tabela Filme.
+        $filme->setIdFilme($dados['id']);
 
-        // Recupera os gêneros associados
+        // Recupera os gêneros associados.
         $generosEncontrados = $this->genero_filme_repository
             ->findGeneroByFilme($filme->getIdFilme());
 
@@ -131,7 +146,7 @@ class Filme_Service
             foreach ($generosEncontrados as $dadosGenero) {
 
                 $genero = new Genero(
-                    $dadosGenero['idGenero'],
+                    $dadosGenero['id'],
                     $dadosGenero['nome'],
                     $dadosGenero['descricao']
                 );
@@ -151,7 +166,7 @@ class Filme_Service
             return false;
         }
 
-        // IDs e nomes oficiais dos gêneros da TMDb
+        // IDs e nomes oficiais dos gêneros da TMDb.
         $generosTmdb = [
             28 => "Ação",
             12 => "Aventura",
@@ -174,7 +189,7 @@ class Filme_Service
             37 => "Faroeste"
         ];
 
-        // Considera somente os dois primeiros gêneros
+        // Considera somente os dois primeiros gêneros.
         $idsGeneros = array_slice($dadosFilme->genre_ids, 0, 2);
 
         foreach ($idsGeneros as $idGeneroTmdb) {
@@ -185,10 +200,10 @@ class Filme_Service
 
             $nomeGenero = $generosTmdb[$idGeneroTmdb];
 
-            // Cria o objeto Genero
+            // Cria o objeto Genero.
             $genero = new Genero(null, $nomeGenero, null);
 
-            // Procura o gênero no banco local
+            // Procura o gênero no banco local.
             $generosEncontrados = $this->genero_repository
                 ->findByNome($genero);
 
@@ -210,7 +225,7 @@ class Filme_Service
                 }
             }
 
-            // Cadastra caso não exista
+            // Cadastra caso não exista.
             if ($generoLocal === null) {
 
                 $inserido = $this->genero_repository
@@ -220,7 +235,7 @@ class Filme_Service
                     continue;
                 }
 
-                // Recupera o gênero cadastrado
+                // Recupera o gênero cadastrado.
                 $generosEncontrados = $this->genero_repository
                     ->findByNome($genero);
 
@@ -245,13 +260,13 @@ class Filme_Service
                 continue;
             }
 
-            // Cria a associação entre Filme e Genero
+            // Cria a associação entre Filme e Genero.
             $generoFilme = new Genero_Filme(
-                $generoLocal['idGenero'],
+                $generoLocal['id'],
                 $idFilme
             );
 
-            // Verifica se a associação já existe
+            // Verifica se a associação já existe.
             $associacao = $this->genero_filme_repository
                 ->findGeneroFilme($generoFilme);
 
@@ -301,4 +316,7 @@ class Filme_Service
 
         return array_slice($resposta->results, 0, 15);
     }
+
+
+    
 }

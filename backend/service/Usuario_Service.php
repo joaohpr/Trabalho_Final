@@ -1,3 +1,4 @@
+
 <?php
 
 require_once __DIR__ . "/../repository/Usuario_Repository.php";
@@ -12,6 +13,13 @@ class Usuario_Service
         require __DIR__ . "/../config/database.php";
 
         $this->usuario_repository = new Usuario_Repository($conexao);
+    }
+
+    private function contarCaracteres($texto)
+    {
+        preg_match_all('/./us', $texto, $resultado);
+
+        return count($resultado[0]);
     }
 
     public function cadastrarUsuario(Usuario $usuario, $confirmacaoSenha)
@@ -33,7 +41,6 @@ class Usuario_Service
 
     public function loginUsuario(Usuario $usuario)
     {
-
         if (
             empty($usuario->getEmail()) ||
             empty($usuario->getSenha())
@@ -41,15 +48,12 @@ class Usuario_Service
             return false;
         }
 
-
         $usuarioEncontrado = $this->usuario_repository
             ->findUsuarioByEmail($usuario->getEmail());
-
 
         if ($usuarioEncontrado === null) {
             return false;
         }
-
 
         if (!password_verify(
             $usuario->getSenha(),
@@ -57,7 +61,6 @@ class Usuario_Service
         )) {
             return false;
         }
-
 
         return $usuarioEncontrado;
     }
@@ -198,7 +201,6 @@ class Usuario_Service
         );
 
         if ($usuarioEncontrado !== null && $usuarioEncontrado !== false) {
-
             if (
                 $usuarioEncontrado['idUsuario']
                 != $usuario->getIdUsuario()

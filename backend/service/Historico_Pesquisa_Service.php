@@ -1,3 +1,4 @@
+
 <?php
 
 require_once __DIR__ . "/../model/Historico_Pesquisa.php";
@@ -17,7 +18,6 @@ class Historico_Pesquisa_Service
             new Historico_Pesquisa_Repository($conexao);
     }
 
-    // Registrar uma pesquisa no histórico do usuário
     public function cadastrarHistorico(Historico_Pesquisa $historico)
     {
         if (!$this->validarHistorico($historico)) {
@@ -28,7 +28,6 @@ class Historico_Pesquisa_Service
             ->insertHistoricoPesquisa($historico);
     }
 
-    // Buscar histórico de um usuário
     public function readHistoricoPorUsuario(Usuario $usuario)
     {
         $idUsuario = $usuario->getIdUsuario();
@@ -41,7 +40,59 @@ class Historico_Pesquisa_Service
             ->findHistoricoByUsuario((int) $idUsuario);
     }
 
-    // Buscar histórico relacionado a um filme
+    // Buscar histórico paginado por usuário
+    public function readHistoricoPorUsuarioPaginado(
+        Usuario $usuario,
+        $pagina,
+        $limite = 5
+    ) {
+        $idUsuario = $usuario->getIdUsuario();
+
+        if (
+            !is_numeric($idUsuario) ||
+            $idUsuario <= 0 ||
+            !is_numeric($pagina) ||
+            $pagina <= 0 ||
+            !is_numeric($limite) ||
+            $limite <= 0
+        ) {
+            return false;
+        }
+
+        $idUsuario = (int) $idUsuario;
+        $pagina = (int) $pagina;
+        $limite = (int) $limite;
+
+        $totalHistoricos = $this->historico_repository
+            ->countHistoricoByUsuario($idUsuario);
+
+        $totalPaginas = (int) ceil($totalHistoricos / $limite);
+
+        if ($totalPaginas > 0 && $pagina > $totalPaginas) {
+            $pagina = $totalPaginas;
+        }
+
+        if ($totalPaginas === 0) {
+            $pagina = 1;
+        }
+
+        $offset = ($pagina - 1) * $limite;
+
+        $historicos = $this->historico_repository
+            ->findHistoricoByUsuarioPaginado(
+                $idUsuario,
+                $limite,
+                $offset
+            );
+
+        return [
+            "historicos" => $historicos,
+            "paginaAtual" => $pagina,
+            "totalPaginas" => $totalPaginas,
+            "totalHistoricos" => $totalHistoricos
+        ];
+    }
+
     public function readHistoricoPorFilme(Filme $filme)
     {
         $idFilme = $filme->getIdFilme();
@@ -54,7 +105,6 @@ class Historico_Pesquisa_Service
             ->findHistoricoByFilme((int) $idFilme);
     }
 
-    // Buscar registro do histórico pelo ID
     public function readHistoricoPorId($idHistorico)
     {
         if (!is_numeric($idHistorico) || $idHistorico <= 0) {
@@ -65,7 +115,6 @@ class Historico_Pesquisa_Service
             ->findHistoricoById((int) $idHistorico);
     }
 
-    // Excluir um registro específico
     public function excluirHistorico($idHistorico)
     {
         if (!is_numeric($idHistorico) || $idHistorico <= 0) {
@@ -76,7 +125,6 @@ class Historico_Pesquisa_Service
             ->deleteHistoricoPesquisa((int) $idHistorico);
     }
 
-    // Excluir todo o histórico de um usuário
     public function excluirHistoricoPorUsuario(Usuario $usuario)
     {
         $idUsuario = $usuario->getIdUsuario();
@@ -94,7 +142,10 @@ class Historico_Pesquisa_Service
         $usuario = $historico->getUsuario();
         $filme = $historico->getFilme();
 
-        if (!($usuario instanceof Usuario) || !($filme instanceof Filme)) {
+        if (
+            !($usuario instanceof Usuario) ||
+            !($filme instanceof Filme)
+        ) {
             return false;
         }
 

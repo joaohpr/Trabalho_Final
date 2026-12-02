@@ -1,10 +1,11 @@
 
 <?php
 
+require_once __DIR__ . "/../config/database.php";
+require_once __DIR__ . "/../repository/Avaliacao_Repository.php";
 require_once __DIR__ . "/../model/Avaliacao.php";
 require_once __DIR__ . "/../model/Usuario.php";
 require_once __DIR__ . "/../model/Filme.php";
-require_once __DIR__ . "/../repository/Avaliacao_Repository.php";
 
 class Avaliacao_Service
 {
@@ -12,10 +13,11 @@ class Avaliacao_Service
 
     public function __construct()
     {
-        require __DIR__ . "/../config/database.php";
+        global $conexao;
 
         $this->avaliacao_repository = new Avaliacao_Repository($conexao);
     }
+
 
     // Cadastrar avaliação
     public function cadastrarAvaliacao(Avaliacao $avaliacao)
@@ -26,6 +28,7 @@ class Avaliacao_Service
 
         return $this->avaliacao_repository->insertAvaliacao($avaliacao);
     }
+
 
     // Buscar avaliação por ID
     public function findAvaliacaoById(Avaliacao $avaliacao)
@@ -39,6 +42,7 @@ class Avaliacao_Service
         return $this->avaliacao_repository->findAvaliacaoById($idAvaliacao);
     }
 
+
     // Buscar avaliações de um usuário
     public function findAvaliacaoByUsuario(Usuario $usuario)
     {
@@ -50,6 +54,68 @@ class Avaliacao_Service
 
         return $this->avaliacao_repository->findAvaliacaoByUsuario($idUsuario);
     }
+
+
+    // Buscar avaliações de um usuário com paginação
+    public function findAvaliacaoByUsuarioPaginada(
+        Usuario $usuario,
+        $pagina,
+        $limite = 5
+    ) {
+        $idUsuario = $usuario->getIdUsuario();
+
+        if ($idUsuario === null || $idUsuario <= 0) {
+            return false;
+        }
+
+        if (
+            !is_numeric($pagina) ||
+            !is_numeric($limite) ||
+            (int) $pagina < 1 ||
+            (int) $limite < 1
+        ) {
+            return false;
+        }
+
+        $pagina = (int) $pagina;
+        $limite = (int) $limite;
+
+        // Conta o total de avaliações do usuário
+        $totalAvaliacoes = $this->avaliacao_repository
+            ->countAvaliacaoByUsuario($idUsuario);
+
+        // Calcula a quantidade real de páginas
+        $totalPaginas = (int) ceil($totalAvaliacoes / $limite);
+
+        // Ajusta a página caso ela deixe de existir
+        if ($totalPaginas > 0 && $pagina > $totalPaginas) {
+            $pagina = $totalPaginas;
+        }
+
+        // Quando não existem avaliações, utiliza a página 1
+        if ($totalPaginas === 0) {
+            $pagina = 1;
+        }
+
+        // Calcula quantos registros devem ser ignorados
+        $offset = ($pagina - 1) * $limite;
+
+        // Busca as avaliações da página solicitada
+        $avaliacoes = $this->avaliacao_repository
+            ->findAvaliacaoByUsuarioPaginada(
+                $idUsuario,
+                $limite,
+                $offset
+            );
+
+        return [
+            "avaliacoes" => $avaliacoes,
+            "paginaAtual" => $pagina,
+            "totalPaginas" => $totalPaginas,
+            "totalAvaliacoes" => $totalAvaliacoes
+        ];
+    }
+
 
     // Buscar avaliações de um filme
     public function findAvaliacaoByFilme(Filme $filme)
@@ -63,19 +129,23 @@ class Avaliacao_Service
         return $this->avaliacao_repository->findAvaliacaoByFilme($idFilme);
     }
 
-    // Buscar avaliação de um usuário para um filme
+
+    // Buscar avaliação de um usuário em um filme
     public function findAvaliacaoByUsuarioFilme(
         Usuario $usuario,
         Filme $filme
     ) {
-        $idUsuario = $usuario->getIdUsuario();
-        $idFilme = $filme->getIdFilme();
-
-        if ($idUsuario === null || $idUsuario <= 0) {
+        if (!$usuario instanceof Usuario || !$filme instanceof Filme) {
             return false;
         }
 
-        if ($idFilme === null || $idFilme <= 0) {
+        $idUsuario = $usuario->getIdUsuario();
+        $idFilme = $filme->getIdFilme();
+
+        if (
+            $idUsuario === null || $idUsuario <= 0 ||
+            $idFilme === null || $idFilme <= 0
+        ) {
             return false;
         }
 
@@ -83,19 +153,17 @@ class Avaliacao_Service
             ->findAvaliacaoByUsuarioFilme($idUsuario, $idFilme);
     }
 
+
     // Atualizar avaliação
     public function updateAvaliacao(Avaliacao $avaliacao)
     {
-        if ($avaliacao->getId() === null || $avaliacao->getId() <= 0) {
-            return false;
-        }
-
         if (!$this->validarAvaliacao($avaliacao)) {
             return false;
         }
 
         return $this->avaliacao_repository->updateAvaliacao($avaliacao);
     }
+
 
     // Excluir avaliação
     public function deleteAvaliacao(Avaliacao $avaliacao)
@@ -109,39 +177,27 @@ class Avaliacao_Service
         return $this->avaliacao_repository->deleteAvaliacao($idAvaliacao);
     }
 
-    // Validar dados da avaliação
+
+    // Validar avaliação
     public function validarAvaliacao(Avaliacao $avaliacao)
     {
-        $usuario = $avaliacao->getUsuario();
-        $filme = $avaliacao->getFilme();
-
-        //instanceof ,operador que achei na documenatacao do php,
-        //verifica se a variavel e uma instancia de tal classe,se vc for ajudar nessa parte do service usa esse operador 
-
-        if (!$usuario instanceof Usuario || !$filme instanceof Filme) {
+        if (
+            !$avaliacao->getUsuario() instanceof Usuario ||
+            !$avaliacao->getFilme() instanceof Filme
+        ) {
             return false;
         }
 
-        if ($usuario->getIdUsuario() === null || $usuario->getIdUsuario() <= 0) {
-            return false;
-        }
-
-        if ($filme->getIdFilme() === null || $filme->getIdFilme() <= 0) {
-            return false;
-        }
-
-        $nota = $avaliacao->getNota();
-
-        if (!is_numeric($nota) || $nota < 0 || $nota > 10) {
-            return false;
-        }
-
-        $comentario = $avaliacao->getComentario();
-
-        if ($comentario !== null && !is_string($comentario)) {
+        if (
+            $avaliacao->getNota() === null ||
+            $avaliacao->getNota() < 0 ||
+            $avaliacao->getNota() > 10
+        ) {
             return false;
         }
 
         return true;
     }
 }
+
+?>

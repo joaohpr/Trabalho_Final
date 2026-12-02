@@ -4,6 +4,7 @@ $(document).ready(function () {
     const containerMain = $("#Container-main");
 
     let filmeSelecionado = null;
+    let paginaAvaliacoesAtual = 1;
 
     // ==================================================
     // PÁGINAS
@@ -29,6 +30,11 @@ $(document).ready(function () {
         avaliacoes: {
             url: "avaliacoes.php",
             seletor: "#GlobalContainer"
+        },
+
+        historico: {
+            url: "historico.php",
+            seletor: "#GlobalContainer"
         }
 
     };
@@ -47,6 +53,7 @@ $(document).ready(function () {
             perfil: "../css/windowProfile.css",
             detalhes: "../css/windowCards.css",
             avaliacoes: "../css/avaliacoes.css",
+            historico: "../css/historico.css",
             home: null
 
         };
@@ -89,7 +96,12 @@ $(document).ready(function () {
 
                 if (status === "error") {
 
-                    console.error("Erro ao carregar página:", xhr.status);
+                    console.error(
+                        "Erro ao carregar página:",
+                        xhr.status,
+                        xhr.statusText
+                    );
+
                     return;
 
                 }
@@ -108,7 +120,19 @@ $(document).ready(function () {
 
         event.preventDefault();
 
-        carregarPagina($(this).data("pagina"));
+        const pagina = $(this).data("pagina");
+
+        carregarPagina(pagina, function () {
+
+            if (pagina === "avaliacoes") {
+                carregarAvaliacoes();
+            }
+
+            if (pagina === "historico") {
+                carregarHistorico(1);
+            }
+
+        });
 
     });
 
@@ -139,103 +163,123 @@ $(document).ready(function () {
     // PESQUISA DE FILMES
     // ==================================================
 
-    $(document).on("submit", "#Container-main form", function (event) {
+    $(document).on(
+        "submit",
+        "#form-pesquisa-filme",
+        function (event) {
 
-        event.preventDefault();
+            event.preventDefault();
 
-        const termo = $(this).find("[name='termo']").val().trim();
+            const termo = (
+                $(this).find("input[name='termo']").val() || ""
+            ).trim();
 
-        if (termo === "") {
-            alert("Informe o nome de um filme.");
-            return;
-        }
+            if (termo === "") {
 
-        const areaCards = $("#CardsZone");
-
-        areaCards.html("<p>Pesquisando filmes...</p>");
-
-        $.ajax({
-
-            url: "../../backend/controller/filme/pesquisarFilme.php",
-            method: "POST",
-            dataType: "json",
-
-            data: {
-                termo: termo,
-                generos: [],
-                dataInicial: "",
-                dataFinal: ""
-            },
-
-            success: function (resposta) {
-
-                areaCards.empty();
-
-                if (!resposta.sucesso) {
-
-                    areaCards.html(
-                        `<p>${resposta.mensagem}</p>`
-                    );
-
-                    return;
-
-                }
-
-                if (!resposta.filmes || resposta.filmes.length === 0) {
-
-                    areaCards.html(
-                        "<p>Nenhum filme encontrado.</p>"
-                    );
-
-                    return;
-
-                }
-
-                resposta.filmes.forEach(function (filme) {
-
-                    const imagem = filme.imagem
-                        ? `https://image.tmdb.org/t/p/w500${filme.imagem}`
-                        : "../img/CineSearch.png";
-
-                    const card = $(`
-                        <div class="cards" role="button" tabindex="0">
-
-                            <img
-                                src="${imagem}"
-                                alt="Pôster de ${filme.nome}">
-
-                            <h3 class="title-cards">
-                                ${filme.nome}
-                            </h3>
-
-                            <p class="description-cards">
-                                Nota TMDb: ${filme.notaTmdb ?? "Não disponível"}
-                            </p>
-
-                        </div>
-                    `);
-
-                    card.data("filme", filme);
-
-                    areaCards.append(card);
-
-                });
-
-            },
-
-            error: function (xhr) {
-
-                console.error(xhr.responseText);
-
-                areaCards.html(
-                    "<p>Não foi possível realizar a pesquisa.</p>"
-                );
+                alert("Informe o nome de um filme.");
+                return;
 
             }
 
-        });
+            const areaCards = $("#CardsZone");
 
-    });
+            areaCards.html("<p>Pesquisando filmes...</p>");
+
+            $.ajax({
+
+                url: "../../backend/controller/filme/pesquisarFilme.php",
+                method: "POST",
+                dataType: "json",
+
+                data: {
+                    termo: termo,
+                    generos: [],
+                    dataInicial: "",
+                    dataFinal: ""
+                },
+
+                success: function (resposta) {
+
+                    areaCards.empty();
+
+                    if (!resposta || !resposta.sucesso) {
+
+                        areaCards.text(
+                            resposta?.mensagem || "Não foi possível pesquisar filmes."
+                        );
+
+                        return;
+
+                    }
+
+                    if (
+                        !Array.isArray(resposta.filmes) ||
+                        resposta.filmes.length === 0
+                    ) {
+
+                        areaCards.html(
+                            "<p>Nenhum filme encontrado.</p>"
+                        );
+
+                        return;
+
+                    }
+
+                    resposta.filmes.forEach(function (filme) {
+
+                        const imagem = filme.imagem
+                            ? `https://image.tmdb.org/t/p/w500${filme.imagem}`
+                            : "../img/CineSearch.png";
+
+                        const card = $(`
+                            <div class="cards" role="button" tabindex="0">
+
+                                <img
+                                    src="${imagem}"
+                                    alt="Pôster de filme">
+
+                                <h3 class="title-cards"></h3>
+
+                                <p class="description-cards"></p>
+
+                            </div>
+                        `);
+
+                        card.find(".title-cards").text(
+                            filme.nome || "Título indisponível"
+                        );
+
+                        card.find(".description-cards").text(
+                            "Nota TMDb: " +
+                            (filme.notaTmdb ?? "Não disponível")
+                        );
+
+                        card.data("filme", filme);
+
+                        areaCards.append(card);
+
+                    });
+
+                },
+
+                error: function (xhr) {
+
+                    console.error(
+                        "Erro na pesquisa:",
+                        xhr.status,
+                        xhr.responseText
+                    );
+
+                    areaCards.html(
+                        "<p>Não foi possível realizar a pesquisa.</p>"
+                    );
+
+                }
+
+            });
+
+        }
+    );
 
 
     // ==================================================
@@ -282,9 +326,7 @@ $(document).ready(function () {
 
         filmeSelecionado = $(card).data("filme");
 
-        if (!filmeSelecionado) {
-            return;
-        }
+        if (!filmeSelecionado) return;
 
         carregarPagina("detalhes", function () {
 
@@ -295,24 +337,61 @@ $(document).ready(function () {
                 : "../img/CineSearch.png";
 
             $("#titulo").text(filme.nome);
-
             $("#poster").attr("src", imagem);
+            $("#nota").text("★ " + (filme.notaTmdb ?? "Não disponível") + " / 10");
+            $("#descricao").text(filme.description || "Descrição não disponível.");
+            $("#data-lancamento").text(filme.dataLancamento || "Data não disponível.");
+            $("#meta").text(filme.dataLancamento || "");
 
-            $("#nota").text(
-                "★ " + (filme.notaTmdb ?? "Não disponível") + " / 10"
-            );
+            $("#generos").text("Carregando gêneros...");
 
-            $("#descricao").text(
-                filme.description || "Descrição não disponível."
-            );
+            $.ajax({
 
-            $("#data-lancamento").text(
-                filme.dataLancamento || "Data não disponível."
-            );
+                url: "../../backend/controller/filme/buscarFilmePorId.php",
+                method: "POST",
+                dataType: "json",
 
-            $("#meta").text(
-                filme.dataLancamento || ""
-            );
+                data: {
+                    idTmdb: filme.idTmdb
+                },
+
+                success: function (resposta) {
+
+                    if (!resposta.sucesso || !resposta.filme) {
+                        $("#generos").text("Gêneros não disponíveis.");
+                        return;
+                    }
+
+                    const generos = resposta.filme.genres;
+
+                    $("#generos").empty();
+
+                    if (!Array.isArray(generos) || generos.length === 0) {
+                        $("#generos").text("Gêneros não disponíveis.");
+                        return;
+                    }
+
+                    generos.forEach(function (genero) {
+
+                        $("<span>")
+                            .addClass("badge bg-secondary")
+                            .text(genero.name)
+                            .appendTo("#generos");
+
+                    });
+
+                },
+
+                error: function (xhr, status, erro) {
+
+                    console.error("Erro ao buscar detalhes do filme:", erro);
+                    console.error(xhr.responseText);
+
+                    $("#generos").text("Não foi possível carregar os gêneros.");
+
+                }
+
+            });
 
         });
 
@@ -436,10 +515,11 @@ $(document).ready(function () {
 
         }
 
-        // Cada estrela equivale a 2 pontos.
         const nota = estrelas * 2;
 
-        const comentario = $("#modal .input-comentario").val().trim();
+        const comentario = (
+            $("#modal .input-comentario").val() || ""
+        ).trim();
 
         $.ajax({
 
@@ -482,22 +562,30 @@ $(document).ready(function () {
 
 
     // ==================================================
-    // LISTAR AVALIAÇÕES DO USUÁRIO
+    // LISTAR AVALIAÇÕES DO USUÁRIO COM PAGINAÇÃO
     // ==================================================
 
-    function carregarAvaliacoes() {
+    function carregarAvaliacoes(pagina = 1) {
 
         const lista = $("#lista-avaliacoes");
+        const paginacao = $("#paginacao-avaliacoes");
+
+        paginaAvaliacoesAtual = pagina;
 
         $("#avaliacoes-mensagem").text("Carregando avaliações...");
 
         lista.empty();
+        paginacao.empty();
 
         $.ajax({
 
-            url: "../../backend/controller/avaliacao/listarAvaliacoesPorUsuario.php",
+            url: "../../backend/controller/avaliacao/listarAvaliacaoPorUsuario.php",
             method: "GET",
             dataType: "json",
+
+            data: {
+                pagina: pagina
+            },
 
             success: function (resposta) {
 
@@ -513,6 +601,8 @@ $(document).ready(function () {
 
                 const avaliacoes = resposta.avaliacoes || [];
 
+                paginaAvaliacoesAtual = resposta.paginaAtual;
+
                 if (avaliacoes.length === 0) {
 
                     $("#avaliacoes-mensagem").text(
@@ -523,7 +613,9 @@ $(document).ready(function () {
 
                 }
 
-                $("#avaliacoes-mensagem").empty();
+                $("#avaliacoes-mensagem").text(
+                    "Você possui " + resposta.totalAvaliacoes + " avaliações."
+                );
 
                 avaliacoes.forEach(function (avaliacao) {
 
@@ -537,19 +629,13 @@ $(document).ready(function () {
                         <article class="card-avaliacao"
                             data-id-avaliacao="${id}">
 
-                            <h2 class="titulo-filme">
-                                Filme #${idFilme}
-                            </h2>
+                            <h2 class="titulo-filme"></h2>
 
-                            <span class="nota-avaliacao">
-                                Nota: ${nota}/10
-                            </span>
+                            <span class="nota-avaliacao"></span>
 
                             <p class="texto-avaliacao"></p>
 
-                            <p class="data-avaliacao">
-                                Avaliado em: ${data}
-                            </p>
+                            <p class="data-avaliacao"></p>
 
                             <div class="avaliacao-acoes">
 
@@ -577,7 +663,6 @@ $(document).ready(function () {
                                     min="0"
                                     max="10"
                                     step="0.1"
-                                    value="${nota}"
                                     required>
 
                                 <label>Novo comentário</label>
@@ -605,15 +690,74 @@ $(document).ready(function () {
                         </article>
                     `);
 
+                    card.find(".titulo-filme").text(
+                        "Filme #" + idFilme
+                    );
+
+                    card.find(".nota-avaliacao").text(
+                        "Nota: " + nota + "/10"
+                    );
+
                     card.find(".texto-avaliacao").text(
                         comentario || "Nenhum comentário."
                     );
+
+                    card.find(".data-avaliacao").text(
+                        "Avaliado em: " + data
+                    );
+
+                    card.find("[name='nota']").val(nota);
 
                     card.find("[name='comentario']").val(comentario);
 
                     lista.append(card);
 
                 });
+
+                if (resposta.totalPaginas > 1) {
+
+                    const anterior = $("<button>")
+                        .attr("type", "button")
+                        .addClass("btn btn-secondary btn-pagina-avaliacoes")
+                        .text("Anterior")
+                        .prop("disabled", resposta.paginaAtual === 1)
+                        .attr("data-pagina", resposta.paginaAtual - 1);
+
+                    paginacao.append(anterior);
+
+                    for (let i = 1; i <= resposta.totalPaginas; i++) {
+
+                        const botao = $("<button>")
+                            .attr("type", "button")
+                            .addClass("btn btn-pagina-avaliacoes")
+                            .toggleClass(
+                                "btn-primary",
+                                i === resposta.paginaAtual
+                            )
+                            .toggleClass(
+                                "btn-outline-primary",
+                                i !== resposta.paginaAtual
+                            )
+                            .text(i)
+                            .attr("data-pagina", i);
+
+                        paginacao.append(botao);
+
+                    }
+
+                    const proxima = $("<button>")
+                        .attr("type", "button")
+                        .addClass("btn btn-secondary btn-pagina-avaliacoes")
+                        .text("Próxima")
+                        .prop(
+                            "disabled",
+                            resposta.paginaAtual === resposta.totalPaginas
+                        )
+                        .attr("data-pagina", resposta.paginaAtual + 1);
+
+                    paginacao.append(proxima);
+
+                }
 
             },
 
@@ -632,28 +776,17 @@ $(document).ready(function () {
     }
 
 
-    // Carrega as avaliações ao abrir a página.
+    // ==================================================
+    // NAVEGAR ENTRE PÁGINAS DE AVALIAÇÕES
+    // ==================================================
 
-    $(document).on("click", "#openComments", function () {
+    $(document).on("click", ".btn-pagina-avaliacoes", function () {
 
-        carregarPagina("avaliacoes", function () {
+        const pagina = Number($(this).attr("data-pagina"));
 
-            carregarAvaliacoes();
-
-        });
-
-    });
-
-
-    // Também carrega quando a navegação usa data-pagina.
-
-    $(document).on("click", "[data-pagina='avaliacoes']", function () {
-
-        setTimeout(function () {
-
-            carregarAvaliacoes();
-
-        }, 300);
+        if (pagina > 0) {
+            carregarAvaliacoes(pagina);
+        }
 
     });
 
@@ -699,7 +832,9 @@ $(document).ready(function () {
 
         const nota = form.find("[name='nota']").val();
 
-        const comentario = form.find("[name='comentario']").val().trim();
+        const comentario = (
+            form.find("[name='comentario']").val() || ""
+        ).trim();
 
         if (
             nota === "" ||
@@ -735,7 +870,7 @@ $(document).ready(function () {
 
                 alert("Avaliação atualizada com sucesso.");
 
-                carregarAvaliacoes();
+                carregarAvaliacoes(paginaAvaliacoesAtual);
 
             },
 
@@ -785,15 +920,7 @@ $(document).ready(function () {
 
                 }
 
-                card.remove();
-
-                if ($("#lista-avaliacoes .card-avaliacao").length === 0) {
-
-                    $("#avaliacoes-mensagem").text(
-                        "Você ainda não realizou avaliações."
-                    );
-
-                }
+                carregarAvaliacoes(paginaAvaliacoesAtual);
 
             },
 
@@ -811,14 +938,226 @@ $(document).ready(function () {
 
 
     // ==================================================
+    // HISTÓRICO DE PESQUISAS
+    // ==================================================
+
+    function carregarHistorico(pagina = 1) {
+
+        const lista = $("#lista-historico");
+        const paginacao = $("#paginacao-historico");
+        const mensagem = $("#historico-mensagem");
+
+        lista.empty();
+        paginacao.empty();
+
+        mensagem.text("Carregando histórico...");
+
+        $.ajax({
+
+            url: "../../backend/controller/historico/readHistoricoPorUsuario.php",
+            method: "GET",
+            dataType: "json",
+
+            data: {
+                pagina: pagina
+            },
+
+            success: function (resposta) {
+
+                if (!resposta.sucesso) {
+
+                    mensagem.text(
+                        resposta.mensagem || "Não foi possível carregar o histórico."
+                    );
+
+                    return;
+
+                }
+
+                const historicos = resposta.historicos || [];
+
+                if (historicos.length === 0) {
+
+                    mensagem.text("Você ainda não realizou pesquisas.");
+                    return;
+
+                }
+
+                mensagem.text(
+                    "Você possui " + resposta.totalHistoricos + " pesquisas."
+                );
+
+                historicos.forEach(function (historico) {
+
+                    const item = $("<article>")
+                        .addClass("item-historico");
+
+                    const termo = $("<h3>")
+                        .text(historico.termo);
+
+                    const data = $("<p>")
+                        .text(
+                            "Pesquisado em: " +
+                            historico.data_pesquisa
+                        );
+
+                    item.append(termo, data);
+
+                    lista.append(item);
+
+                });
+
+                if (resposta.totalPaginas > 1) {
+
+                    const anterior = $("<button>")
+                        .attr("type", "button")
+                        .addClass("btn btn-secondary")
+                        .text("Anterior")
+                        .prop("disabled", resposta.paginaAtual === 1)
+                        .on("click", function () {
+
+                            carregarHistorico(resposta.paginaAtual - 1);
+
+                        });
+
+                    paginacao.append(anterior);
+
+                    for (
+                        let i = 1;
+                        i <= resposta.totalPaginas;
+                        i++
+                    ) {
+
+                        const botao = $("<button>")
+                            .attr("type", "button")
+                            .addClass("btn")
+                            .toggleClass(
+                                "btn-primary",
+                                i === resposta.paginaAtual
+                            )
+                            .toggleClass(
+                                "btn-outline-primary",
+                                i !== resposta.paginaAtual
+                            )
+                            .text(i)
+                            .on("click", function () {
+
+                                carregarHistorico(i);
+
+                            });
+
+                        paginacao.append(botao);
+
+                    }
+
+                    const proxima = $("<button>")
+                        .attr("type", "button")
+                        .addClass("btn btn-secondary")
+                        .text("Próxima")
+                        .prop(
+                            "disabled",
+                            resposta.paginaAtual === resposta.totalPaginas
+                        )
+                        .on("click", function () {
+
+                            carregarHistorico(resposta.paginaAtual + 1);
+
+                        });
+
+                    paginacao.append(proxima);
+
+                }
+
+            },
+
+            error: function (xhr) {
+
+                console.error(
+                    "Erro ao consultar histórico:",
+                    xhr.status,
+                    xhr.responseText
+                );
+
+                mensagem.text("Erro ao consultar o histórico.");
+
+            }
+
+        });
+
+    }
+
+
+    // ==================================================
+    // LIMPAR HISTÓRICO
+    // ==================================================
+
+    $(document).on("click", "#btn-excluir-historico", function () {
+
+        if (!confirm("Deseja realmente excluir todo o seu histórico?")) {
+            return;
+        }
+
+        const botao = $(this);
+
+        botao.prop("disabled", true);
+
+        $.ajax({
+
+            url: "../../backend/controller/historico/excluirHistoricoPorUsuario.php",
+            method: "POST",
+            dataType: "json",
+
+            success: function (resposta) {
+
+                $("#historico-mensagem").text(
+                    resposta.mensagem || "Operação concluída."
+                );
+
+                if (resposta.sucesso) {
+                    carregarHistorico(1);
+                }
+
+            },
+
+            error: function (xhr) {
+
+                console.error(
+                    "Erro ao limpar histórico:",
+                    xhr.status,
+                    xhr.responseText
+                );
+
+                $("#historico-mensagem").text(
+                    xhr.responseJSON?.mensagem ||
+                    "Não foi possível limpar o histórico."
+                );
+
+            },
+
+            complete: function () {
+
+                botao.prop("disabled", false);
+
+            }
+
+        });
+
+    });
+
+
+    // ==================================================
     // VALIDAÇÃO DO PERFIL
     // ==================================================
 
     function validarCampoPerfil(field) {
 
+        if (!field) {
+            return false;
+        }
+
         const input = $(field);
 
-        const valor = input.val().trim();
+        const valor = (input.val() || "").trim();
 
         const valido = field.checkValidity() && valor !== "";
 
@@ -848,9 +1187,9 @@ $(document).ready(function () {
         const nova = $("#profile-new-password");
         const confirmar = $("#profile-confirm-password");
 
-        const valorAtual = atual.val();
-        const valorNova = nova.val();
-        const valorConfirmar = confirmar.val();
+        const valorAtual = atual.val() || "";
+        const valorNova = nova.val() || "";
+        const valorConfirmar = confirmar.val() || "";
 
         const desejaAlterarSenha =
             valorAtual !== "" ||
@@ -933,7 +1272,7 @@ $(document).ready(function () {
 
         const senha = $("#profile-delete-password");
 
-        if (senha.val().trim() === "") {
+        if ((senha.val() || "").trim() === "") {
 
             event.preventDefault();
 
@@ -964,6 +1303,50 @@ $(document).ready(function () {
         event.preventDefault();
 
         window.location.href = "createAccount.php";
+
+    });
+
+
+    // ==================================================
+    // LOGOUT
+    // ==================================================
+
+    document.addEventListener("click", async function (event) {
+
+        const botao = event.target.closest("#logout-button");
+
+        if (!botao) {
+            return;
+        }
+
+        botao.disabled = true;
+
+        try {
+
+            const resposta = await fetch(
+                "/backend/controller/usuario/logoutUsuario.php",
+                {
+                    method: "POST",
+                    credentials: "same-origin"
+                }
+            );
+
+            const resultado = await resposta.json();
+
+            if (!resposta.ok || !resultado.sucesso) {
+                throw new Error(resultado.mensagem);
+            }
+
+            window.location.href = "login.php";
+
+        } catch (erro) {
+
+            console.error("Erro ao realizar logout:", erro);
+
+            alert("Não foi possível sair da conta.");
+
+            botao.disabled = false;
+        }
 
     });
 
