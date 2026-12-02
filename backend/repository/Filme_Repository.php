@@ -66,7 +66,7 @@ class Filme_Repository
         $nomeFilme = urlencode($nomeFilme);
 
         $url = "https://api.themoviedb.org/3/search/movie";
-        $url .= "?api_key=" . $_ENV['TMDB_API_KEY'];
+        $url .= "?api_key=" . $_ENV["TMDB_API_KEY"];
         $url .= "&query=" . $nomeFilme;
         $url .= "&language=pt-BR";
 
@@ -77,7 +77,7 @@ class Filme_Repository
     public function findFilmeById($idTmdb)
     {
         $url = "https://api.themoviedb.org/3/movie/" . $idTmdb;
-        $url .= "?api_key=" . $_ENV['TMDB_API_KEY'];
+        $url .= "?api_key=" . $_ENV["TMDB_API_KEY"];
         $url .= "&language=pt-BR";
 
         return $this->requestApi($url);
@@ -87,7 +87,7 @@ class Filme_Repository
     public function findSimilarFilmes($idTmdb)
     {
         $url = "https://api.themoviedb.org/3/movie/" . $idTmdb . "/similar";
-        $url .= "?api_key=" . $_ENV['TMDB_API_KEY'];
+        $url .= "?api_key=" . $_ENV["TMDB_API_KEY"];
         $url .= "&language=pt-BR";
 
         return $this->requestApi($url);
@@ -97,7 +97,7 @@ class Filme_Repository
     public function findPopularFilmes()
     {
         $url = "https://api.themoviedb.org/3/movie/popular";
-        $url .= "?api_key=" . $_ENV['TMDB_API_KEY'];
+        $url .= "?api_key=" . $_ENV["TMDB_API_KEY"];
         $url .= "&language=pt-BR";
 
         return $this->requestApi($url);
